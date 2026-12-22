@@ -1,0 +1,24 @@
+# Querion
+
+> Querion is a read-only data analyst for Postgres and read-only web APIs. Ask a question in plain English and it replies with the number, a table, the SQL it ran, and a chart when one helps. The model (through the Claude Code command line) only writes requests; Querion checks each one and runs it in a read-only session. A database role that can only SELECT is the real guarantee. Query results are sent to the model.
+
+Install: `git clone https://github.com/anishfyi/querion.git && cd querion && pip install -e ".[all]"`. Free, MIT licence, made by Velofy.
+
+## Documentation
+
+- [Overview](https://velofy.co/querion/)
+- [Architecture](https://velofy.co/querion/architecture/)
+- [CLI and web API](https://velofy.co/querion/cli-and-api/)
+- [Configuration reference](https://velofy.co/querion/configuration/)
+- [Connecting data sources](https://velofy.co/querion/data-sources/)
+- [Usage examples](https://velofy.co/querion/examples/)
+- [How it works](https://velofy.co/querion/how-it-works/)
+- [Installation](https://velofy.co/querion/installation/)
+- [Quickstart](https://velofy.co/querion/quickstart/)
+- [Safety model](https://velofy.co/querion/safety-model/)
+- [Project status](https://velofy.co/querion/status/)
+- [Troubleshooting](https://velofy.co/querion/troubleshooting/)
+
+## Source
+
+- [anishfyi/querion](https://github.com/anishfyi/querion)
