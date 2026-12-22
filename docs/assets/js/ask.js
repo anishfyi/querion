@@ -4,6 +4,7 @@ const el = id => document.getElementById(id), data = JSON.parse(el('runs').textC
 // Five recorded questions. The bars are the real values, drawn from zero, and they move from one answer to the next.
 function lay(rows, unit) {
   const top = Math.max(...rows.map(r => r[1])), n = rows.length;
+  chart.classList.toggle('few', n < 3);
   bars.forEach((b, i) => {
     const r = rows[i]; b.style.setProperty('--x', r ? i / n : 1); b.style.setProperty('--w', r ? 1 / n : 0); b.style.setProperty('--v', r ? r[1] / top : 0); b.classList.toggle('off', !r);
     if (r) { b.querySelector('b').textContent = unit + r[1].toLocaleString('en'); b.querySelector('span').textContent = r[0] }
