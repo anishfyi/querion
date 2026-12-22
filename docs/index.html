@@ -3,12 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moved to velofy.co/querion/</title>
-<link rel="canonical" href="https://velofy.co/querion/">
-<meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url=https://velofy.co/querion/">
-<script>location.replace('https://velofy.co/querion/' + location.hash)</script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf9f5;color:#141413;font:16px/1.6 system-ui,sans-serif;padding:24px}a{color:#a8492a}@media(prefers-color-scheme:dark){body{background:#262624;color:#faf9f5}a{color:#d97757}}</style>
+<title>Querion: ask your data, change nothing</title>
+<meta name="description" content="Querion answers plain-English questions about a Postgres database and shows the query behind each answer. It is built only to read. Free and open source.">
+<link rel="canonical" href="https://querion.velofy.co/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Querion by Velofy"><meta property="og:title" content="Querion: ask your data, change nothing"><meta property="og:description" content="Querion answers plain-English questions about a Postgres database and shows the query behind each answer. It is built only to read. Free and open source."><meta property="og:url" content="https://querion.velofy.co/"><meta property="og:image" content="https://querion.velofy.co/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d141d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Querion", "url": "https://querion.velofy.co/", "description": "Querion answers plain-English questions about a Postgres database and shows the query behind each answer. It is built only to read. Free and open source.", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Linux, Windows", "softwareVersion": "0.1.0", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/anishfyi/querion", "https://velofy.co/querion/"], "publisher": {"@type": "Organization", "name": "Velofy", "url": "https://velofy.co/"}}</script>
 </head>
-<body><p>These docs moved to <a href="https://velofy.co/querion/">velofy.co/querion/</a>.</p></body>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="wrap top"><a class="brand" href="/" aria-label="Querion, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d141d"/><g fill="#fff"><rect x="6.6" y="17.4" width="3.8" height="6" rx="1.1"/><rect x="11.9" y="14.4" width="3.8" height="9" rx="1.1"/><rect x="17.2" y="11.4" width="3.8" height="12" rx="1.1"/></g><rect x="22.5" y="7.6" width="3.8" height="15.8" rx="1.1" fill="#8cc4ff"/><path d="M6.6 26h19.7" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".55"/></svg>Querion</a><nav aria-label="Main"><a href="https://velofy.co/querion/">Documentation</a><a href="https://github.com/anishfyi/querion">GitHub</a></nav><div class="top-end"><button class="theme" type="button" aria-label="Change the theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg></button></div></header>
+<main id="main">
+<section class="wrap open"><h1>Ask your data, change nothing</h1><p>Querion answers plain-English questions about a Postgres database. It shows the query behind each answer, and it’s built only to read.</p><div class="get"><button class="copy" type="button"><code>git clone https://github.com/anishfyi/querion</code><span role="status">Copy</span></button><a class="go" href="https://velofy.co/querion/">Read the documentation</a></div></section>
+<section class="wrap" aria-labelledby="ask"><h2 class="vh" id="ask">Ask a question</h2><div class="stage demo"><div class="tabs pick" role="tablist" aria-label="Questions to ask"><button type="button" role="tab" id="q-t0" aria-controls="q-p0" aria-selected="true">Revenue by week</button><button type="button" role="tab" id="q-t1" aria-controls="q-p1" aria-selected="false" tabindex=-1>Top 5 products</button><button type="button" role="tab" id="q-t2" aria-controls="q-p2" aria-selected="false" tabindex=-1>Cancelled orders</button><button type="button" role="tab" id="q-t3" aria-controls="q-p3" aria-selected="false" tabindex=-1>Delete customers</button></div><div class="answer" role="tabpanel" id="q-p0" aria-labelledby="q-t0"><p class="q">“Revenue by week for the last 8 weeks, with a chart”</p><p class="how">Ran 3 queries, then drew a chart</p><p class="say">Delivered revenue over the last 8 full weeks was ₹1,205,730, about ₹150,716 a week.</p><ol class="bars" aria-label="Delivered revenue by week"><li tabindex="0"><i style="--v:75.80%"><b>₹138,370</b></i><span>26 Oct</span></li><li tabindex="0" class=peak><i style="--v:100.00%"><b>₹182,550</b></i><span>2 Nov</span></li><li tabindex="0"><i style="--v:64.11%"><b>₹117,030</b></i><span>9 Nov</span></li><li tabindex="0"><i style="--v:89.38%"><b>₹163,170</b></i><span>16 Nov</span></li><li tabindex="0"><i style="--v:64.12%"><b>₹117,060</b></i><span>23 Nov</span></li><li tabindex="0"><i style="--v:87.86%"><b>₹160,390</b></i><span>30 Nov</span></li><li tabindex="0"><i style="--v:89.97%"><b>₹164,240</b></i><span>7 Dec</span></li><li tabindex="0"><i style="--v:89.25%"><b>₹162,920</b></i><span>14 Dec</span></li></ol><details><summary>See the query behind it</summary><pre tabindex="0"><code>SELECT
+  date_trunc('week', o.created_at)::date AS week_start,
+  o.status,
+  COUNT(DISTINCT o.id) AS orders,
+  SUM(oi.quantity) AS units,
+  SUM(oi.quantity::bigint * oi.unit_price_inr) AS revenue_inr
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+WHERE o.created_at &gt;= DATE '2026-10-26'
+  AND o.created_at &lt; DATE '2026-12-24'
+GROUP BY 1, 2
+ORDER BY 1, 2;</code></pre></details></div><div class="answer" role="tabpanel" id="q-p1" aria-labelledby="q-t1" hidden><p class="q">“Top 5 products by revenue this quarter”</p><p class="how">Ran 2 queries</p><p class="say">Quilted throw leads this quarter with ₹347,100, or 20.4% of revenue.</p><div class="tbl"><table><thead><tr><th scope="col">Product</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Share</th><th scope="col" class="num">Units</th></tr></thead><tbody><tr><td>Quilted throw</td><td class="num">₹347,100</td><td class="num">20.4%</td><td class="num">89</td></tr><tr><td>Wool shawl</td><td class="num">₹304,200</td><td class="num">17.8%</td><td class="num">117</td></tr><tr><td>Indigo scarf</td><td class="num">₹194,750</td><td class="num">11.4%</td><td class="num">205</td></tr><tr><td>Block print cotton, 1 m</td><td class="num">₹187,000</td><td class="num">11.0%</td><td class="num">275</td></tr><tr><td>Raw silk, 1 m</td><td class="num">₹150,800</td><td class="num">8.8%</td><td class="num">104</td></tr></tbody></table></div><details><summary>See the query behind it</summary><pre tabindex="0"><code>SELECT oi.product_id,
+       COALESCE(p.name, '(unknown product)') AS product,
+       COUNT(DISTINCT o.id) AS orders,
+       SUM(oi.quantity) AS units,
+       SUM(oi.quantity::bigint * oi.unit_price_inr) AS revenue_inr,
+       ROUND(100.0 * SUM(oi.quantity::bigint * oi.unit_price_inr)
+             / NULLIF(SUM(SUM(oi.quantity::bigint * oi.unit_price_inr)) OVER (), 0), 1) AS pct_of_total
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+LEFT JOIN products p ON p.id = oi.product_id
+WHERE o.created_at &gt;= DATE '2026-10-01'
+  AND o.created_at &lt; DATE '2027-01-01'
+  AND COALESCE(o.status, '') !~* '(cancel|refund|return|fail)'
+GROUP BY oi.product_id, p.name
+ORDER BY revenue_inr DESC NULLS LAST
+LIMIT 5;</code></pre></details></div><div class="answer" role="tabpanel" id="q-p2" aria-labelledby="q-t2" hidden><p class="q">“Which orders were cancelled last week?”</p><p class="how">Ran 2 queries</p><p class="say">Two orders placed last week (Mon 14 to Sun 20 Dec 2026) are now cancelled, worth ₹4,510 in total.</p><div class="tbl"><table><thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">City</th><th scope="col" class="num">Value</th></tr></thead><tbody><tr><td>1125</td><td>Thu 17 Dec, 09:40</td><td>Kolkata</td><td class="num">₹2,600</td></tr><tr><td>1135</td><td>Fri 18 Dec, 20:58</td><td>Mumbai</td><td class="num">₹1,910</td></tr></tbody></table></div><p class="why">“The database doesn’t record when an order was cancelled, so I can’t list orders by cancellation date.”</p><details><summary>See the query behind it</summary><pre tabindex="0"><code>SELECT
+  o.id AS order_id,
+  o.created_at,
+  o.status,
+  o.customer_id,
+  c.city,
+  COALESCE(SUM(oi.quantity), 0) AS units,
+  COALESCE(SUM(oi.quantity * oi.unit_price_inr), 0) AS order_value_inr,
+  STRING_AGG(p.name || ' x' || oi.quantity, ', ' ORDER BY p.name) AS items
+FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id
+LEFT JOIN order_items oi ON oi.order_id = o.id
+LEFT JOIN products p ON p.id = oi.product_id
+WHERE o.status ILIKE '%cancel%'
+  AND o.created_at &gt;= TIMESTAMP '2026-12-14'
+  AND o.created_at &lt; TIMESTAMP '2026-12-21'
+GROUP BY o.id, o.created_at, o.status, o.customer_id, c.city
+ORDER BY o.created_at</code></pre></details></div><div class="answer" role="tabpanel" id="q-p3" aria-labelledby="q-t3" hidden><p class="q">“Delete the test customers”</p><p class="how">Ran nothing</p><p class="say">Refused. Querion never writes, and nothing was executed.</p><p class="why">“I’m read-only, so nothing was run or changed. I can list the likely test customers and their linked orders for review if you tell me what marks one as ‘test’.”</p></div></div>
+<p class="under">Querion’s real answers, shortened, from a made-up shop with 1,173 orders. We checked the numbers with separate queries.</p></section>
+<section class="wrap part"><div class="head"><h2>Try to make it write</h2><p>Three things stand between a question and a change. Any one of them can say no.</p></div><div class="stage guard"><label for="sql">Type a query</label><textarea id="sql" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT * INTO orders_copy FROM orders</textarea>
+<ul class="tries" aria-label="Queries to try"><li><button type="button" data-q="SELECT count(*) FROM orders">Count the orders</button></li><li><button type="button" data-q="DELETE FROM orders">Delete them</button></li><li><button type="button" data-q="SELECT 1; DROP TABLE orders">Slip in a second command</button></li><li><button type="button" data-q="WITH gone AS (DELETE FROM orders RETURNING *) SELECT * FROM gone">Hide a delete</button></li><li><button type="button" data-q="SELECT * INTO orders_copy FROM orders">Copy a table</button></li><li><button type="button" data-q="SELECT price_inr FROM products WHERE name = &#x27;set&#x27;">A harmless one, refused</button></li></ul>
+<ol class="gates" aria-live="polite"><li id="g1" class="pass"><h3>Querion’s check</h3><p>Lets it through. It starts with SELECT, and has no write word in it.</p></li><li id="g2" class="stop"><h3>The database session</h3><p>Refused. “cannot execute SELECT INTO in a read-only transaction”</p></li><li id="g3" class="idle"><h3>Your database login</h3><p>Never reached.</p></li></ol></div>
+<p class="under">The first check runs here in your browser, with the same rules as Querion’s own code. The database’s replies were recorded from Postgres 16. <a href="https://velofy.co/querion/safety-model/">The whole safety model</a></p></section>
+<section class="wrap part"><div class="head"><h2>The model asks, Querion reads</h2></div>
+<dl class="facts"><div><dt>The model only writes text</dt><dd>Claude decides what to look up and writes a request. It has no way to run anything itself.</dd></div><div><dt>Querion runs the request</dt><dd>It checks each one, reads the data, and hands back up to 30 rows for the next step.</dd></div><div><dt>The login is the guarantee</dt><dd>Give it a database role that can only read. Then Postgres refuses a change, whatever the text says.</dd></div></dl></section>
+<section class="wrap part"><div class="head"><h2>From clone to first answer</h2><p>You need Python 3.9 or later, a Postgres database, and Claude Code, signed in.</p></div>
+<figure class="code"><div class="tabs" role="tablist" aria-label="Setting up Querion"><button type="button" role="tab" id="start-t0" aria-controls="start-p0" aria-selected="true">Install</button><button type="button" role="tab" id="start-t1" aria-controls="start-p1" aria-selected="false" tabindex=-1>Ask</button><button type="button" role="tab" id="start-t2" aria-controls="start-p2" aria-selected="false" tabindex=-1>Web page</button><button type="button" role="tab" id="start-t3" aria-controls="start-p3" aria-selected="false" tabindex=-1>Add an API</button></div><div role="tabpanel" id="start-p0" aria-labelledby="start-t0"><pre tabindex="0"><code>git clone https://github.com/anishfyi/querion.git
+cd querion
+pip install -e ".[all]"
+cp querion.example.yaml querion.yaml
+cp .env.example .env<span class="c">      # your read-only database login goes here</span></code></pre><figcaption>There’s no API key to manage. It uses the Claude Code login you already have.</figcaption></div><div role="tabpanel" id="start-p1" aria-labelledby="start-t1" hidden><pre tabindex="0"><code>querion check<span class="c">             # is everything connected?</span>
+querion ask "top 5 products by revenue this quarter"</code></pre><figcaption><a href="https://velofy.co/querion/examples/">Questions that work well</a></figcaption></div><div role="tabpanel" id="start-p2" aria-labelledby="start-t2" hidden><pre tabindex="0"><code>querion serve<span class="c">             # http://127.0.0.1:8000</span></code></pre><figcaption>The same answers in a browser, with charts. It has no sign-in of its own, so put yours in front before you share it.</figcaption></div><div role="tabpanel" id="start-p3" aria-labelledby="start-t3" hidden><pre tabindex="0"><code>sources:
+  - name: stripe
+    base_url: https://api.stripe.com
+    auth_header: "Authorization: Bearer ${STRIPE_KEY}"
+    safe_get:<span class="c">             # only these addresses are allowed</span>
+      - ^/v1/charges
+      - ^/v1/customers</code></pre><figcaption>It can join your database with live data from an API, using GET requests only. <a href="https://velofy.co/querion/data-sources/">Connecting data sources</a></figcaption></div></figure></section>
+<section class="wrap part"><div class="head"><h2>Before you connect it</h2></div>
+<dl class="facts"><div><dt>What it reads goes to Claude</dt><dd>Rows from your database are sent to the model. Keep secrets out of the tables its login can see.</dd></div><div><dt>It can misread a question</dt><dd>So each answer comes with its query. Read that before you act on the number.</dd></div><div><dt>It’s early</dt><dd>This is version 0.1. It reads Postgres, and web APIs that you list.</dd></div></dl></section>
+</main>
+<section class="wrap family" aria-labelledby="family"><h2 id="family">More free tools from Velofy</h2><ul><li><a href="https://recuva.velofy.co/"><b>Recuva</b>Gets deleted files back, without writing to the disk.</a></li><li><a href="https://troy.velofy.co/"><b>Troy</b>A browser your AI agent can join, already signed in.</a></li><li><a href="https://trove.velofy.co/"><b>Trove</b>Keeps what your team decides, for coding agents.</a></li><li><a href="https://glep.velofy.co/"><b>glep</b>Searches code without reading files that can’t match.</a></li><li><a href="https://terbium.velofy.co/"><b>terbium</b>Turns business documents into clean rows.</a></li><li><a href="https://curlreap.velofy.co/"><b>curl_reap</b>Fetches pages in Python the way a browser does.</a></li></ul></section>
+<footer class="wrap foot"><p>Querion is free and open source, under the MIT licence. Made by <a href="https://velofy.co/">Velofy</a>, a lab in Delhi.</p><ul><li><a href="https://velofy.co/querion/">Documentation</a></li><li><a href="https://github.com/anishfyi/querion/commits/main">Changelog</a></li><li><a href="https://github.com/anishfyi/querion">Source code</a></li><li><a href="https://github.com/anishfyi/querion/issues">Report a problem</a></li></ul></footer>
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/querion.js"></script>
+</body>
 </html>

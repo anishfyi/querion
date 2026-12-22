@@ -9,7 +9,7 @@
 
 A strictly read-only, natural-language data analyst. Point it at a Postgres database and read-only APIs, then ask questions in plain English. It runs on your locally authenticated Claude Code CLI, so there is no API key to manage.
 
-**Documentation: https://velofy.co/querion/**
+**Website: https://querion.velofy.co/** &nbsp; **Documentation: https://velofy.co/querion/**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)
