@@ -161,7 +161,7 @@ h2,.h2{font:300 clamp(62px,8vw,144px)/.86 var(--font-tall);letter-spacing:-.012e
 .setup h2,.care h2,.tests h2{font-size:clamp(56px,6.4vw,112px)}.setup>div>.fine{font-size:16px;margin-top:22px}
 .code{align-self:start;min-width:0;background:var(--ground);color:var(--gink)}
 .code .tabs{padding:12px clamp(18px,2.4vw,36px) 0}
-.code pre{padding:clamp(24px,2.8vw,42px) clamp(18px,2.4vw,36px) 18px;font-size:clamp(14px,1.1vw,16.5px);line-height:1.8;overflow-x:auto;scrollbar-width:thin}
+.code pre{padding:clamp(24px,2.8vw,42px) clamp(18px,2.4vw,36px) 18px;font-size:clamp(14px,1.1vw,16.5px);line-height:1.8;overflow-x:auto;scrollbar-width:thin}.code .prose{white-space:pre-wrap;text-wrap:pretty;max-width:62ch}
 .code figcaption{padding:0 clamp(18px,2.4vw,36px) 32px;max-width:38em}.code :focus-visible{outline-color:var(--gink)}.code ::selection{background:var(--gink);color:var(--ground)}
 
 /* Querion and Fastdive: the answer crosses the fold */

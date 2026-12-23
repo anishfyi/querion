@@ -132,7 +132,7 @@ async def test_trouble_with_the_service_is_no_wrong_answer(tmp_path):
 async def test_a_bad_key_ends_the_run_at_once(tmp_path):
     items = run.pick(list(ITEMS.values()), groups=["single"], ids=[], sample=None)
     of = plan(tmp_path, at_once=1)
-    app = Flaky(items, TODAY, fail=99, text="Claude didn't accept the key. Check ANTHROPIC_API_KEY in the .env file.")
+    app = Flaky(items, TODAY, fail=99, text="Claude didn't accept the key. Type it again with: querion setup --keys ANTHROPIC_API_KEY")
     assert "didn't accept the key" in await run.go(app, items, of, Purse(9))
     assert app.fail == 98 and lines(of) == []
     assert report.summary(of.folder)["not_answered_for_other_reasons"] == 1

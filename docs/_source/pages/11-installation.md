@@ -26,6 +26,22 @@ If you already use uv, this does the same:
 uv tool install 'querion[all]'
 ```
 
+## Let your coding agent do it
+
+Paste this into Claude Code, Codex, Cursor, Gemini CLI or any other agent that can run commands:
+
+```text
+{{agent_prompt}}
+```
+
+It asks for your company, your data and where you want to ask. Then it installs Querion, writes the settings and checks every part. [The guide it follows](/setup.md) is short, so you can read it first.
+
+The agent never sees a key. It writes only their names, and you type the values in a terminal of your own:
+
+```sh
+querion setup --keys
+```
+
 ## Try it before you connect anything
 
 ```sh
@@ -63,13 +79,14 @@ brain:
 
 ### In your own Claude Code
 
-For one person who pays for a Claude plan and uses Claude Code. This adds Querion's reading tools to your own Claude Code, and needs no key:
+For one person who uses a coding agent. This adds Querion's reading tools to your own Claude Code or Codex, and needs no key:
 
 ```sh
-claude mcp add querion -- querion mcp --tools
+claude mcp add querion -- querion mcp --tools     # Claude Code
+codex mcp add querion -- querion mcp --tools      # Codex
 ```
 
-Your Claude Code then does the thinking, and Querion gives it safe access to your data. It works only for you, inside Claude Code.
+Your agent then does the thinking, and Querion gives it safe access to your data. It works only for you, inside that agent. Any other agent that speaks MCP takes the same command, `querion mcp --tools`.
 
 > **A Claude plan can't run Querion itself.** Anthropic doesn't let products send other people's questions through a Free, Pro, Max or Team plan. So chat apps, calls, schedules and the web app need a key or a cloud provider. [Anthropic's rules](https://code.claude.com/docs/en/legal-and-compliance)
 
@@ -102,6 +119,7 @@ querion setup --source           # add a data source
 querion setup --chat slack       # add a chat app
 querion setup --read-only shop   # swap a login for one that can only read
 querion setup --page             # who opens the web page, and where
+querion setup --keys             # type the keys that are still missing
 ```
 
 Then check the work:

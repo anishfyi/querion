@@ -40,3 +40,10 @@ def test_a_mistake_is_told_in_one_line(raw, words):
     with pytest.raises(ConfigError) as told:
         Config.from_dict(raw)
     assert words in str(told.value) and "\n" not in str(told.value)
+
+
+def test_a_bare_on_is_a_word_and_not_the_value_true(tmp_path):
+    path = tmp_path / "querion.yaml"
+    path.write_text("company: Acme\nchannels:\n  slack: {on: false, bot_token: x}\ncall: {on: true, only: Asha}\n")
+    config = Config.load(path)
+    assert config.channels["slack"] == {"on": False, "bot_token": "x"} and config.call == {"on": True, "only": "Asha"}

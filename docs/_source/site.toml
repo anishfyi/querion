@@ -1,13 +1,13 @@
 # Switches and facts that several pages use. Run build.py after a change.
 
 # FaceTime: "off" hides the scene and the page, "soon" shows them as being built, "on" says that it works.
-calls = "soon"
+calls = "on"
 # Fastdive asking Querion by itself: "soon" until a Fastdive release has the tool, then "on".
 fastdive = "soon"
 
-version = "1.0.0"
-date = "23 December 2026"
-date_iso = "2026-12-23"
+version = "1.1.0"
+date = "24 December 2026"
+date_iso = "2026-12-24"
 install = "curl -fsSL https://querion.velofy.co/install.sh | sh"
 title = "Querion: ask your data, change nothing"
 about = "Querion is an open source data analyst for your company. Message it a question and get a number you can check, with the chart, the slides, the spreadsheet or the Power BI report. It only reads."

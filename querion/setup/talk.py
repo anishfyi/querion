@@ -105,7 +105,7 @@ class Talk:
             line = Text(question)
             if default:
                 line.append(f"  [{default}]", style="dim")
-            elif optional and "press Enter" not in question and "Press Enter" not in question:
+            elif optional and "press enter" not in question.lower():
                 line.append("  (press Enter to skip)", style="dim")
             self.console.print(line)
             given = self._read(hidden).strip() or default
@@ -215,6 +215,8 @@ class Quiet(Talk):
         return default
 
     def choose(self, question: str, options: Sequence[Option], default: str = "") -> str:
+        if default == "again":  # the same answers would fail again, for ever
+            raise ValueError("Nobody is here to correct this. A person can do it with the same command in a terminal of their own.")
         if default:
             return default
         raise NeedsAnswer(question)

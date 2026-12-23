@@ -19,8 +19,7 @@ LIVEKIT = [
     ("LIVEKIT_API_KEY", "API key", r"\S{6,}", False),
     ("LIVEKIT_API_SECRET", "API secret", r"\S{16,}", True),
 ]
-
-
+CODE = "QUERION_CALL_CODE"
 NOT_YET = "Calls aren't in this version yet."
 
 
@@ -51,6 +50,8 @@ async def try_livekit() -> tuple[bool, str]:
 def add_calls(talk: Talk, book: Book) -> bool:
     if not ready():
         raise ValueError(NOT_YET)
+    if os.environ.get("QUERION_IMAGE"):
+        raise ValueError("This image doesn't take calls. Install Querion without Docker for them: https://querion.velofy.co/docs/server/")
     talk.title("Calls on FaceTime")
     talk.say("You need two accounts, and both are yours, not Querion's:")
     talk.steps(
@@ -83,11 +84,12 @@ def add_calls(talk: Talk, book: Book) -> bool:
         if after == "leave":
             return False
     page.owner_id(book, "call", talk.ask("The number you will call from, so that Querion knows you", check=phone))
-    held: dict[str, Any] = dict(book.data.get("call") or {})
-    book.put("call", {**held, "on": True})
+    mine = ("on", True, "only", "code", "project_id", "api_key")  # YAML reads a bare `on` as true
+    held: dict[str, Any] = {k: v for k, v in dict(book.data.get("call") or {}).items() if k not in mine}
+    book.put("call", {**held, **_who(talk, book), "on": True})
     book.save()
     talk.say(
-        "Now connect the line. It takes Node.js 20 or later"
+        "Now connect the line. It takes Node.js 22.12 or later, 24 or 26"
         + ("." if shutil.which("npx") else ", which isn't on this computer yet: https://nodejs.org")
     )
     talk.steps(
@@ -101,6 +103,43 @@ def add_calls(talk: Talk, book: Book) -> bool:
     talk.say("Then start Querion with: querion call")
     talk.note("To hear it first without a phone: querion call --here")
     return True
+
+
+def _who(talk: Talk, book: Book) -> dict[str, Any]:
+    """Who may call, how Querion knows them, and the code that they say first."""
+    many = talk.choose(
+        "Who will call this number?",
+        [Option("me", "Only me"), Option("many", "Several people", "needs a project API key from Chert")],
+        "me",
+    )
+    found: dict[str, Any] = {}
+    if many == "me":
+        members = (book.data.get("people") or {}).get("members") or []
+        found["only"] = next(m["name"] for m in members if m.get("role") == "owner")
+    elif not any((c.get("name") or c.get("kind")) == "imessage" for c in _chats(book)):
+        talk.say("Chert tells Querion which phone is calling, with a key that the owner of the project makes at https://app.chert.dev/developer.")
+        found["project_id"] = talk.ask("Project id", check=_like(r"[\w-]{6,}", "Project id"))
+        key = talk.ask("Project API key (starts with ftk_)", hidden=True, check=_like(r"ftk_\S+", "API key"))
+        found["api_key"] = book.secret("CHERT_API_KEY", key)
+    talk.say("A phone number can be faked. So Querion asks for a code before it says any figure.")
+    if many == "me" and not talk.yes("Do you want a code? Without one, whoever reaches this number hears your figures.", default=True):
+        return {**found, "code": False}
+    return {**found, "code": book.secret(CODE, talk.ask("Choose a code of 4 to 6 digits", hidden=True, check=_code))}
+
+
+def _chats(book: Book) -> list[dict[str, Any]]:
+    held = book.data.get("channels") or {}
+    if isinstance(held, dict):
+        return [{"name": name, **(more or {})} for name, more in held.items()]
+    return [c for c in held if isinstance(c, dict)]
+
+
+def _code(given: str) -> str:
+    if not re.fullmatch(r"[0-9]{4,6}", given):
+        raise ValueError("Use 4 to 6 digits.")
+    if len(set(given)) == 1 or given in "0123456789" or given in "9876543210":
+        raise ValueError("That one is easy to guess. Choose another.")
+    return given
 
 
 def _like(looks: str, question: str):

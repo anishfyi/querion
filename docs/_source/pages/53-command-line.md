@@ -8,12 +8,13 @@ art = { file = "command-line", focus = ".45 .3", by = "Michelangelo, The Persian
 
 | Command | What it does |
 |---|---|
-| `querion setup` | Sets Querion up, or changes one part: `--source`, `--chat`, `--brain`, `--page`, `--password` |
+| `querion setup` | Sets Querion up, or changes one part: `--source`, `--chat`, `--calls`, `--brain`, `--keys`, `--page`, `--password` |
 | `querion demo` | A made-up company to try it on. `--web` opens the web app |
 | `querion chat` | A conversation in the terminal |
 | `querion ask "..."` | One question, one answer |
 | `querion web` | The web app alone |
 | `querion gateway` | Everything that is switched on |
+| `querion service on` | Keeps the gateway running, also after a restart. `off`, `restart`, `log`, and alone it says whether it runs |
 <!--if calls=on-->| `querion call` | Calls on FaceTime. `--here` talks to you in a browser, without a phone |
 <!--end-->| `querion mcp` | Querion for another agent on this computer |
 | `querion learn` | Reads your tables and drafts what they mean |

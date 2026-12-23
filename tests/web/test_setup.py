@@ -576,7 +576,7 @@ web: {{port: {taken.server_port}}}
     assert "NO_SUCH_TOKEN" in found["Settings"].words
     assert found["Keys"].fix.startswith("chmod 600")
     assert found["shop"].state == "ok" and found["gone"].state == "bad"
-    assert found["Telegram"].fix == "querion setup --chat telegram" and "public address" in found["WhatsApp"].words
+    assert found["Telegram"].words == "It waits for NO_SUCH_TOKEN." and found["Telegram"].fix == "querion setup --keys" and "public address" in found["WhatsApp"].words
     assert found["What thinks"].state == "bad", "chat apps can't work without a key"
     assert "Another program" in found["Web page"].words
     assert all(f.fix for f in found.values() if f.state in ("bad", "warn"))
@@ -669,9 +669,30 @@ def test_calls_when_this_version_has_them(home, monkeypatch):
     path, secret = home / "querion.yaml", "s" * 40
     path.write_text("company: Acme\n")
     keys = ["wss://acme.livekit.cloud", "APIkey1234", secret]
-    talk = Script(*keys, "again", *keys, "+919800000000")
+    talk = Script(*keys, "again", *keys, "+919800000000", "me", "yes", "12", "4444", "1234", "4815")
     assert main(["--config", str(path), "--calls"], talk=talk) == 0
     kept = yaml.safe_load(path.read_text())
-    assert kept["call"] == {"on": True} and kept["people"]["members"][0]["call"] == "+919800000000"
+    owner = kept["people"]["members"][0]
+    assert kept["call"] == {"only": owner["name"], "code": "${QUERION_CALL_CODE}", "on": True} and owner["call"] == "+919800000000"
+    assert "4815" in (home / ".env").read_text() and "4815" not in path.read_text() and "4815" not in talk.flat
+    assert talk.flat.count("easy to guess") == 2 and "Use 4 to 6 digits." in talk.flat
     assert secret in (home / ".env").read_text() and secret not in path.read_text() and secret not in talk.flat
     assert "querion call" in talk.flat and "@trychert/facetime" in talk.flat
+
+
+@pytest.mark.parametrize(("replies", "want"), [
+    (["me", "no"], {"only": "Owner", "code": False}),
+    (["many", "acme-line", "ftk_" + "k" * 20, "4815"], {"project_id": "acme-line", "api_key": "${CHERT_API_KEY}", "code": "${QUERION_CALL_CODE}"}),
+])
+def test_who_may_call(home, monkeypatch, replies, want):
+    monkeypatch.setattr(calls, "ready", lambda: True)
+    monkeypatch.setattr(packages, "has", lambda module, has=packages.has: module == "livekit.agents" or has(module))
+
+    async def livekit():
+        return True, "LiveKit accepts the key."
+    monkeypatch.setattr(calls, "try_livekit", livekit)
+    path = home / "querion.yaml"
+    path.write_text("company: Acme\ncall: {on: true, only: Somebody, picture: upright}\n")
+    talk = Script("wss://acme.livekit.cloud", "APIkey1234", "s" * 40, "+919800000000", *replies)
+    assert main(["--config", str(path), "--calls"], talk=talk) == 0
+    assert yaml.safe_load(path.read_text())["call"] == {"picture": "upright", **want, "on": True} and not talk.replies

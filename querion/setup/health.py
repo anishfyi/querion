@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import shutil
 import sys
 from collections.abc import Awaitable, Callable
@@ -20,6 +21,7 @@ from querion import __version__
 from querion.config import Config, ConfigError
 from querion.setup import packages
 from querion.setup.book import tidy
+from querion.setup.keys import without_value
 from querion.setup.talk import GOLD
 from querion.web import lock
 from querion.web.port import answers, on_port
@@ -33,6 +35,11 @@ class Finding:
     state: str  # "ok", "warn", "bad", or "off" for what isn't used
     words: str
     fix: str = ""
+
+    @property
+    def person(self) -> bool:
+        """The fix asks for something that only a person knows, so a script or a coding agent can't do it."""
+        return bool(re.match(r"querion (setup --(?!answers|page|fastdive)|web\b)", self.fix))
 
 
 async def examine(path: str | Path | None = None) -> list[Finding]:
@@ -65,7 +72,7 @@ async def examine(path: str | Path | None = None) -> list[Finding]:
         out += await _roles(config)  # after the sources, since some files can't be opened twice at once
     except Exception as exc:
         out.append(Finding("Roles", "bad", f"The check itself broke ({type(exc).__name__}).", "Run querion -v doctor to see where."))
-    return [*out, *_folder(config), *_fastdive()]
+    return [*out, *await asyncio.to_thread(_service, config), *_folder(config), *_fastdive()]
 
 
 def _title(name: str) -> str:
@@ -84,10 +91,14 @@ def _settings(config: Config) -> list[Finding]:
                 "Settings",
                 "bad",
                 f"{place} asks for {', '.join(missing)}, and {'it has' if len(missing) == 1 else 'they have'} no value.",
-                "Add it to .env beside the settings, as NAME=value.",
+                "querion setup --keys",
             )
         )
-    else:
+    try:
+        _roles_of_chats(config)
+    except Exception as exc:
+        out.append(Finding("Settings", "bad", str(exc), "Correct it in the settings."))
+    if not out:
         out.append(Finding("Settings", "ok", f"{place} is complete."))
     env = config.path.parent / ".env" if config.path else None
     if env and env.exists() and env.stat().st_mode & 0o077:
@@ -95,7 +106,22 @@ def _settings(config: Config) -> list[Finding]:
     return out
 
 
+def _roles_of_chats(config: Config) -> None:
+    from querion.channels.people import check_roles
+
+    check_roles(config)
+
+
+def _waits(config: Config, part: str, name: str) -> list[Finding]:
+    """A part whose key has no value yet. Trying it would only bring a misleading error."""
+    names = without_value(config, part, name)
+    if not names:
+        return []
+    return [Finding(name if part == "sources" else _title(name), "bad", f"It waits for {', '.join(names)}.", "querion setup --keys")]
+
+
 async def _brain(config: Config) -> list[Finding]:
+    from querion.brain.claude_api import REFUSED
     from querion.setup.thinking import NOBODY, try_brain
 
     found = await try_brain(config.brain)
@@ -106,13 +132,20 @@ async def _brain(config: Config) -> list[Finding]:
         return [
             Finding("What thinks", "off", "There is no Claude API key, so Querion works only inside your own Claude Code.", "querion setup --brain")
         ]
-    return [Finding("What thinks", "bad", found.words, "querion setup --brain")]
+    fix = "querion setup --brain"
+    if found.words == NOBODY and config.missing:
+        fix = "querion setup --keys"
+    elif found.words == REFUSED:
+        fix = "querion setup --keys ANTHROPIC_API_KEY"
+    return [Finding("What thinks", "bad", found.words, fix)]
 
 
 async def _source(config: Config, source: Any) -> list[Finding]:
     from querion.setup.data import try_source
 
     part = source.name
+    if waits := _waits(config, "sources", part):
+        return waits
     found = await try_source(source.name, source.kind, source.settings, config.path.parent if config.path else Path.cwd())
     if not found.works:
         return [
@@ -121,7 +154,8 @@ async def _source(config: Config, source: Any) -> list[Finding]:
             )
         ]
     if found.can_write:
-        return [Finding(part, "warn", f"{found.words} Its login can change data.", f"querion setup --read-only {source.name}")]
+        words = found.words if "change data" in found.words else f"{found.words} Its login can change data."
+        return [Finding(part, "warn", words, f"querion setup --read-only {source.name}")]
     return [Finding(part, "ok", found.words)]
 
 
@@ -175,6 +209,8 @@ async def _chat(config: Config, name: str) -> list[Finding]:
     part, settings = _title(name), config.channels[name] or {}
     if settings.get("on") is False:
         return [Finding(part, "off", "Switched off in the settings.")]
+    if waits := _waits(config, "channels", name):
+        return waits
     chat = chats.CHATS.get(name)
     if chat is None:
         return [Finding(part, "bad", f"There is no chat app called {name}.", f"It can be: {', '.join(chats.CHATS)}.")]
@@ -228,18 +264,38 @@ async def _calls(config: Config) -> list[Finding]:
 
     if not ready():
         return [Finding("Calls", "bad", NOT_YET, "Take `call:` out of the settings until they are.")]
+    from querion.call.run import check
+
+    if os.environ.get("QUERION_IMAGE"):
+        return [Finding("Calls", "bad", "This image doesn't take calls.", "Install Querion without Docker for them, or set `call.on: false`.")]
     if not packages.has("livekit.agents"):
         return [Finding("Calls", "bad", "The packages for calls aren't installed.", packages.shown("querion[call]"))]
+    if lacks := check(config):  # a code, the number that somebody calls from, Node.js, a key
+        waits = without_value(config, "call", "")
+        return [Finding("Calls", "bad", " ".join(lacks), "querion setup --keys" if waits else "querion setup --calls")]
     works, words = await try_livekit()
-    if not works:
-        return [Finding("Calls", "bad", words, "querion setup --calls")]
-    if not shutil.which("npx"):
-        return [
-            Finding(
-                "Calls", "warn", f"{words} Node.js is missing, and Chert's connector needs it.", "Install Node.js 20 or later from https://nodejs.org"
-            )
-        ]
-    return [Finding("Calls", "ok", words)]
+    return [Finding("Calls", "ok" if works else "bad", words, "" if works else "querion setup --calls")]
+
+
+def _service(config: Config) -> list[Finding]:
+    """Whether Querion goes on when nobody looks after it."""
+    from querion.service import service
+
+    try:
+        state = service(config).state()
+    except ConfigError:  # a container, or a computer with another way of starting programs
+        return []
+    if state.known:
+        return [Finding("Service", "ok" if state.runs else "bad", state.words, "" if state.runs else "querion service log")]
+    needed = config.channels or config.call or config.schedules
+    return [
+        Finding(
+            "Service",
+            "off",
+            "Querion runs only while a terminal is open" + (", so the chat apps stop with it." if needed else "."),
+            "querion service on",
+        )
+    ]
 
 
 def _folder(config: Config) -> list[Finding]:
@@ -323,7 +379,7 @@ def run(
     console = console or Console(highlight=False)
     if as_json:
         found = asyncio.run(examine(path))
-        print(json.dumps([asdict(f) for f in found], indent=2, ensure_ascii=False))
+        print(json.dumps([{**asdict(f), "person": f.person} for f in found], indent=2, ensure_ascii=False))
     else:
         with console.status("Looking at each part", spinner="dots", spinner_style=GOLD):
             found = asyncio.run(examine(path))

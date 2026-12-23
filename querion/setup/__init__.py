@@ -2,7 +2,8 @@
 
     querion setup                       everything, or one part when Querion is already set up
     querion setup --source              one part: --brain --source --chat --page --password --fastdive
-    querion setup --answers file.yaml   no questions, for servers
+    querion setup --answers file.yaml   no questions, for servers and coding agents
+    querion setup --keys                asks for the keys that the settings name and that have no value yet
 
 What is done is kept after every step, so stopping halfway loses nothing.
 """
@@ -20,7 +21,7 @@ from typing import Any
 from rich.text import Text
 
 from querion.config import ConfigError, read_env
-from querion.setup import calls, chats, company, data, fastdive, health, page, thinking
+from querion.setup import calls, chats, company, data, fastdive, health, keys, page, thinking
 from querion.setup.book import Book, tidy
 from querion.setup.talk import GOLD, NeedsAnswer, Option, Quiet, Stopped, Talk, here
 
@@ -29,7 +30,7 @@ __all__ = ["doctor", "main"]
 doctor = health.run
 
 ASK = "?"  # a flag that was given without a value
-PARTS = ("brain", "source", "chat", "calls", "page", "password", "fastdive")
+PARTS = ("keys", "brain", "source", "chat", "calls", "page", "password", "fastdive")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -41,6 +42,9 @@ def parser() -> argparse.ArgumentParser:
     )
     top.add_argument("--config", metavar="FILE", help=argparse.SUPPRESS)
     one = top.add_argument_group("change one part")
+    one.add_argument(
+        "--keys", nargs="*", metavar="NAME", help="type the keys that have no value yet, or those you name; what you type isn't shown"
+    )
     one.add_argument("--brain", action="store_true", help="what thinks: a Claude API key, a cloud account, or your own Claude Code")
     one.add_argument(
         "--source", nargs="?", const=ASK, action="append", metavar="NAME=ADDRESS", help="add a data source, for example shop='${SHOP_URL}'"
@@ -95,7 +99,8 @@ def main(argv: Sequence[str] | None = None, *, config: str | Path | None = None,
         return 130
     except NeedsAnswer as exc:
         talk.bad(f"This needs an answer: {exc}")
-        talk.say("There is nobody here to ask. Give it as an option (querion setup --help) or in a file: querion setup --answers answers.yaml")
+        talk.say("Nobody is here to ask. A person can answer with the same command in their own terminal. The answers can also come from a file:")
+        talk.code("querion setup --answers answers.yaml")
         return 2
     except (ValueError, ConfigError) as exc:
         talk.bad(str(exc))
@@ -103,7 +108,7 @@ def main(argv: Sequence[str] | None = None, *, config: str | Path | None = None,
 
 
 def _parts(args: argparse.Namespace) -> list[str]:
-    return [name for name in (*PARTS, "read_only") if getattr(args, name)]
+    return [name for name in (*PARTS, "read_only") if getattr(args, name) not in (None, False, "")]
 
 
 def _run(talk: Talk, book: Book, args: argparse.Namespace, quiet: bool) -> int:
@@ -117,6 +122,8 @@ def _run(talk: Talk, book: Book, args: argparse.Namespace, quiet: bool) -> int:
 
 def _part(talk: Talk, book: Book, name: str, args: argparse.Namespace | None = None) -> bool:
     """One part of the set-up. False when it was left out or doesn't work."""
+    if name == "keys":
+        return keys.ask_keys(talk, book, args.keys if args else ())
     if name == "brain":
         chosen = thinking.ask_brain(talk, book)
         return thinking.connect_code(talk, book) if chosen == "claude-code" else True
@@ -159,6 +166,8 @@ def _read_only(talk: Talk, book: Book, name: str) -> bool:
     source = next((s for s in held if s.get("name") == name), None)
     if source is None:
         raise ValueError(f"There is no source called {name}. There is: {', '.join(str(s.get('name')) for s in held) or 'none'}.")
+    if not talk.asks:
+        raise ValueError(f"This makes a password, so a person runs it in a terminal of their own: querion setup --read-only {name}")
     kind, settings = str(source.get("kind")), thinking.book_values({k: v for k, v in source.items() if k not in ("name", "kind", "about")})
     changed = data._with_less_power(talk, kind, settings)
     while changed is not None:

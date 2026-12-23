@@ -5,7 +5,7 @@
   </picture></a>
 </p>
 
-Querion is an open source data analyst for your company. Message it a question in Slack, Telegram, WhatsApp, Teams, Discord or iMessage, or ask on its web page. It writes the queries, reads your databases and business apps, checks its numbers, and answers with the figure, the chart and the working. Ask for slides, a spreadsheet, a dashboard or a Power BI project, and it makes the file.
+Querion is an open source data analyst for your company. Message it a question in Slack, Telegram, WhatsApp, Teams, Discord or iMessage, call it on FaceTime, or ask on its web page. It writes the queries, reads your databases and business apps, checks its numbers, and answers with the figure, the chart and the working. Ask for slides, a spreadsheet, a dashboard or a Power BI project, and it makes the file.
 
 It only reads. It can't change your data.
 
@@ -40,7 +40,7 @@ You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or
 claude mcp add querion -- querion mcp --tools
 ```
 
-On a server, use Docker: [run it on a server](https://querion.velofy.co/docs/server/).
+On a server such as Amazon EC2 it installs the same way, and there is a Docker image: [run it on a server](https://querion.velofy.co/docs/server/).
 
 ## What it does
 
@@ -58,12 +58,34 @@ On a server, use Docker: [run it on a server](https://querion.velofy.co/docs/ser
 | Databases | Postgres, MySQL, SQL Server, SQLite, DuckDB, ClickHouse, Snowflake, BigQuery, Databricks, Redshift |
 | Business apps | Google Sheets, Google Analytics, Stripe, Shopify, Razorpay, HubSpot |
 | Anything else | Excel, CSV and Parquet files, any JSON API, any MCP server |
-| Where you ask | Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage through [Chert](https://chert.dev), the web page, the terminal |
+| Where you ask | Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage and FaceTime through [Chert](https://chert.dev), the web page, the terminal |
 | Other agents | Claude Code and any other agent that speaks MCP, with `querion mcp` |
 
 Not all of these have met the real service yet. Some have only been tested against a stand-in built from its documentation. `querion check` says which, and so does the [test page](https://querion.velofy.co/docs/test-results/).
 
-FaceTime calls are being built and are not in this release.
+## Let your coding agent set it up
+
+Paste this into Claude Code, Codex, Cursor or any agent that can run commands:
+
+> Set up Querion for me, the open source data analyst. Read https://querion.velofy.co/setup.md and follow it. Ask me what you need to know, one question at a time. Never ask me to paste a key or a password here.
+
+You type the keys yourself with `querion setup --keys`, so the agent never sees them.
+
+## Keep it running
+
+```bash
+querion service on
+```
+
+On Amazon EC2, any Linux server or a Mac. It starts again after an error and after a restart. [Servers, Docker and EC2](https://querion.velofy.co/docs/server/)
+
+## Call it on FaceTime
+
+`querion call` answers a FaceTime number. You ask, it talks, and its picture is a live chart. You need a line from [Chert](https://chert.dev) and a [LiveKit](https://cloud.livekit.io) project of your own. `querion setup --calls` goes through it with you.
+
+To hear it first without a phone, run `querion call --here` and talk to it in your browser.
+
+It has not been called on a real line yet. We tested it with a stand-in for Chert. [How the call works, what it costs and who hears it](https://querion.velofy.co/docs/facetime/)
 
 ## How it stays read only
 

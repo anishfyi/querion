@@ -4,9 +4,37 @@ group = ""
 path = "/changelog/"
 art = { file = "changelog", focus = ".4 .2", by = "Circle of Giovanni Andrea Sirani, A Sibyl, 17th century" }
 ---
-## 1.0.0
+## 1.1.0
 
 {{date}}
+
+**Call it**
+
+- `querion call` answers FaceTime through a line from Chert. It talks, you can interrupt it, and its picture is a live chart. [How it works](/docs/facetime/).
+- `querion call --here` does the same in a browser on your own computer, without a phone.
+- Before any figure, a caller says a code. Someone Querion doesn't know learns nothing.
+- `querion setup --calls` sets it up, and `querion doctor` checks it.
+
+It has not been called on a real line yet. We tested it with a stand-in for Chert.
+
+**Easier to set up**
+
+- A coding agent can do it. Paste [one sentence](/docs/installation/#let-your-coding-agent-do-it) into Claude Code, Codex or another agent. It follows [a guide](/setup.md) and never sees your keys.
+- `querion setup --keys` asks for the keys that are still missing, in your own terminal.
+- `querion service on` keeps Querion running on a server or a Mac, after an error and after a restart.
+- Steps for [Amazon EC2](/docs/server/#on-amazon-ec2).
+
+**Fixed**
+
+- The home page told people on a server to copy settings files that the container never reads.
+- `on: false` written by hand in `querion.yaml` now switches a chat app off. YAML reads the bare word `on` as "true", so 1.0 didn't see it and left the app on.
+- `querion doctor` and setup find a chat app with a role that nobody described. Before, only the start failed.
+- Setup without a person at the keyboard stops at the first wrong key, instead of trying it again and again.
+- `querion learn` no longer asks about revenue once an owner has confirmed it.
+
+## 1.0.0
+
+23 December 2026
 
 Querion was a command and a web page for Postgres. Now it is an analyst for the whole company.
 
@@ -14,8 +42,7 @@ Querion was a command and a web page for Postgres. Now it is an analyst for the 
 
 - Slack, Telegram, WhatsApp, Microsoft Teams, Discord and iMessage, with threads that remember.
 - A new web app with sign-in, saved dashboards and an API.
-<!--if calls=on-->- Calls on FaceTime, with a live chart as the picture.
-<!--end-->
+
 
 **Better answers**
 

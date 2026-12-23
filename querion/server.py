@@ -14,6 +14,7 @@ import contextlib
 import html
 import logging
 import mimetypes
+import os
 import re
 import sys
 import webbrowser
@@ -327,6 +328,9 @@ async def serve(app: Any, gateway: Any = None, *, host: str = "", port: int = 0,
 def _greet(hall: Hall, port: int, browser: bool) -> None:
     if not hall.door.here_only:
         print(f"Querion is open at {hall.door.address or f'http://localhost:{port}'}", flush=True)
+        return
+    if os.environ.get("QUERION_SERVICE"):               # its words are kept in a log, and a link would let a reader of the log in
+        print(f"Querion is open at http://127.0.0.1:{port}. To get in, run: querion web", flush=True)
         return
     link = make_link(hall.config, port=port)
     print(f"Querion is open on this computer. This link works once:\n\n  {link}\n\nFor another one, run: querion web", flush=True)

@@ -161,6 +161,8 @@ class Config:
         )
         config.roles.setdefault("owner", Role("owner", manage=True))
         for member in config.members:
+            if member.role == "member":                 # needs no line in the settings: it sees everything and manages nothing
+                config.roles.setdefault("member", Role("member"))
             if member.role not in config.roles:
                 raise ConfigError(f"{member.name} has the role '{member.role}', which isn't described under people.roles.")
         config.missing = sorted(set(missing))
@@ -204,7 +206,8 @@ def _fill(value: Any, missing: list[str]) -> Any:
     if isinstance(value, list):
         return [_fill(v, missing) for v in value]
     if isinstance(value, dict):
-        return {k: _fill(v, missing) for k, v in value.items()}
+        # YAML reads a bare `on:` as true, and nobody who writes `on: false` means that.
+        return {{True: "on", False: "off"}.get(k, k) if isinstance(k, bool) else k: _fill(v, missing) for k, v in value.items()}
     return value
 
 
