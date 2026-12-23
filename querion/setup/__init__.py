@@ -2,7 +2,8 @@
 
     querion setup                       everything, or one part when Querion is already set up
     querion setup --source              one part: --brain --source --chat --page --password --fastdive
-    querion setup --answers file.yaml   no questions, for servers
+    querion setup --answers file.yaml   no questions, for servers and coding agents
+    querion setup --keys                asks for the keys that the settings name and that have no value yet
 
 What is done is kept after every step, so stopping halfway loses nothing.
 """
@@ -20,7 +21,7 @@ from typing import Any
 from rich.text import Text
 
 from querion.config import ConfigError, read_env
-from querion.setup import calls, chats, company, data, fastdive, health, page, thinking
+from querion.setup import calls, chats, company, data, fastdive, health, keys, page, thinking
 from querion.setup.book import Book, tidy
 from querion.setup.talk import GOLD, NeedsAnswer, Option, Quiet, Stopped, Talk, here
 
@@ -29,7 +30,7 @@ __all__ = ["doctor", "main"]
 doctor = health.run
 
 ASK = "?"  # a flag that was given without a value
-PARTS = ("brain", "source", "chat", "calls", "page", "password", "fastdive")
+PARTS = ("keys", "brain", "source", "chat", "calls", "page", "password", "fastdive")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -41,6 +42,7 @@ def parser() -> argparse.ArgumentParser:
     )
     top.add_argument("--config", metavar="FILE", help=argparse.SUPPRESS)
     one = top.add_argument_group("change one part")
+    one.add_argument("--keys", action="store_true", help="type the keys that the settings name and that have no value yet; nothing is shown")
     one.add_argument("--brain", action="store_true", help="what thinks: a Claude API key, a cloud account, or your own Claude Code")
     one.add_argument(
         "--source", nargs="?", const=ASK, action="append", metavar="NAME=ADDRESS", help="add a data source, for example shop='${SHOP_URL}'"
@@ -117,6 +119,8 @@ def _run(talk: Talk, book: Book, args: argparse.Namespace, quiet: bool) -> int:
 
 def _part(talk: Talk, book: Book, name: str, args: argparse.Namespace | None = None) -> bool:
     """One part of the set-up. False when it was left out or doesn't work."""
+    if name == "keys":
+        return keys.ask_keys(talk, book)
     if name == "brain":
         chosen = thinking.ask_brain(talk, book)
         return thinking.connect_code(talk, book) if chosen == "claude-code" else True

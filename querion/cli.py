@@ -9,6 +9,7 @@ import logging
 import os
 import re
 import signal
+import subprocess
 import sys
 from collections.abc import Awaitable, Callable, Sequence
 from importlib.util import find_spec
@@ -22,7 +23,10 @@ from rich.table import Table as Grid
 from querion import __version__
 from querion.config import Config, ConfigError
 from querion.desk import cell
+from querion.service import WORDS
 from querion.types import Answer, Event, Person, Question, Table
+from querion.web import lock
+from querion.web.port import on_port
 
 out = Console(highlight=False)
 err = Console(stderr=True, highlight=False)
@@ -36,6 +40,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     "web": ("Open the web app", "ask"),
     "call": ("Take calls on FaceTime, or talk to Querion in a browser with --here", "ask"),
     "gateway": ("Run everything that is switched on: chat apps, web app, schedules", "run"),
+    "service": ("Keep Querion running on this computer: on, off, restart, status or log", "run"),
     "mcp": ("Serve Querion to another agent on this computer, such as Fastdive or Claude Code", "run"),
     "learn": ("Read the tables of a source and draft what they mean", "teach"),
     "approve": ("Let a person in with the code they were given", "teach"),
@@ -71,6 +76,7 @@ def parser() -> argparse.ArgumentParser:
     made["web"].add_argument("--no-browser", action="store_true")
     if CALLS:
         made["call"].add_argument("--here", action="store_true", help="talk to Querion in a browser on this computer, without a phone")
+    made["service"].add_argument("what", nargs="?", choices=WORDS, default="status")
     made["mcp"].add_argument("--tools", action="store_true", help="serve the reading tools themselves, for use in your own Claude Code")
     made["learn"].add_argument("source", nargs="?", help="the source to read (default: all)")
     made["approve"].add_argument("code")
@@ -402,9 +408,7 @@ async def _serve(app: Any, *, channels: bool, host: str = "", port: int = 0, bro
     tasks = [asyncio.create_task(serve(app, gateway, host=host, port=port, browser=browser), name="web")]
     if channels:
         tasks.append(asyncio.create_task(gateway.run(), name="chat"))
-        if app.config.call and not CALLS:
-            log.warning("This version of Querion can't take calls yet. The settings under `call` do nothing.")
-        elif app.config.call:
+        if app.config.call and app.config.call.get("on") is not False:
             tasks.append(asyncio.create_task(_part("querion.call.run").run(app, app.config), name="calls"))
     try:
         schedule = _part("querion.mind.schedule")
@@ -426,6 +430,35 @@ async def _serve(app: Any, *, channels: bool, host: str = "", port: int = 0, bro
         await asyncio.gather(*tasks, return_exceptions=True)
         await app.close()
     return 0
+
+
+def do_service(args: argparse.Namespace) -> int:
+    from querion import service
+    config = Config.load(args.config)
+    kept = service.service(config)
+    if args.what == "log":
+        return subprocess.run(kept.log(), check=False).returncode
+    port, secret = lock.port_of(config), lock.read_secret(config.home)
+    if args.what == "on" and not kept.state().runs and (who := on_port(port, secret)) != "free":
+        raise ConfigError("Querion already runs in a terminal. Stop it there with Control-C, then repeat: querion service on" if who == "this" else
+                          f"Another program uses port {port}. Stop it, or set `web.port` to another number in {config.path}.")
+    if args.what in ("on", "off", "restart"):
+        words = getattr(kept, args.what)()
+        if args.what == "off":
+            out.print(_plain(words))
+            return 0
+        if not service.up(kept, port, secret):
+            out.print("Querion didn't start. These are its last words:\n")
+            subprocess.run(kept.log(), check=False)
+            return 1
+        out.print(_plain(words))
+        return 0
+    state = kept.state()
+    if not state.known:
+        out.print("Querion doesn't run by itself on this computer. Switch it on with: querion service on")
+        return 3
+    out.print(_plain(state.words) + (f" The web page is at http://127.0.0.1:{port}" if state.runs and on_port(port, secret) == "this" else ""))
+    return 0 if state.runs else 3
 
 
 def _without_channels(config: Config) -> Config:

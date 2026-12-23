@@ -65,7 +65,7 @@ async def examine(path: str | Path | None = None) -> list[Finding]:
         out += await _roles(config)  # after the sources, since some files can't be opened twice at once
     except Exception as exc:
         out.append(Finding("Roles", "bad", f"The check itself broke ({type(exc).__name__}).", "Run querion -v doctor to see where."))
-    return [*out, *_folder(config), *_fastdive()]
+    return [*out, *await asyncio.to_thread(_service, config), *_folder(config), *_fastdive()]
 
 
 def _title(name: str) -> str:
@@ -84,7 +84,7 @@ def _settings(config: Config) -> list[Finding]:
                 "Settings",
                 "bad",
                 f"{place} asks for {', '.join(missing)}, and {'it has' if len(missing) == 1 else 'they have'} no value.",
-                "Add it to .env beside the settings, as NAME=value.",
+                "querion setup --keys",
             )
         )
     else:
@@ -240,6 +240,27 @@ async def _calls(config: Config) -> list[Finding]:
             )
         ]
     return [Finding("Calls", "ok", words)]
+
+
+def _service(config: Config) -> list[Finding]:
+    """Whether Querion goes on when nobody looks after it."""
+    from querion.service import service
+
+    try:
+        state = service(config).state()
+    except ConfigError:  # a container, or a computer with another way of starting programs
+        return []
+    if state.known:
+        return [Finding("Service", "ok" if state.runs else "bad", state.words, "" if state.runs else "querion service log")]
+    needed = config.channels or config.call or config.schedules
+    return [
+        Finding(
+            "Service",
+            "off",
+            "Querion runs only while a terminal is open" + (", so the chat apps stop with it." if needed else "."),
+            "querion service on",
+        )
+    ]
 
 
 def _folder(config: Config) -> list[Finding]:
