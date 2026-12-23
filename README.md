@@ -75,7 +75,7 @@ Three things stand between a question and a change, and each one works without t
 
 Roles decide who sees what: `hide: [shop.customers.phone]` keeps that column out of every query, answer and file for that role. Rows are other people's text, and the model is told not to follow orders in them. If one fools it anyway, it still can't write, and what it wants to keep for everyone or send to another place needs your own yes to the exact words.
 
-What Querion reads for an answer goes to Claude. Hide the columns that shouldn't. The [safety page](https://querion.velofy.co/docs/safety/) says exactly what is enforced and what isn't, and [SECURITY.md](SECURITY.md) says how to report a problem.
+What Querion reads for an answer goes to Claude. Hide the columns that shouldn't. The [safety page](https://querion.velofy.co/docs/safety/) says exactly what is enforced and what isn't, and [SECURITY.md](https://github.com/anishfyi/querion/blob/main/SECURITY.md) says how to report a problem.
 
 ## With Fastdive
 
@@ -91,6 +91,6 @@ uv run pytest -m docker                     # real databases in Docker
 uv run python -m evals.run --dollars 5 --sample 34      # test questions, with your key
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the parts and how to add a source or a chat app.
+[CONTRIBUTING.md](https://github.com/anishfyi/querion/blob/main/CONTRIBUTING.md) explains the parts and how to add a source or a chat app.
 
 MIT licence. Made by [Velofy](https://velofy.co).
