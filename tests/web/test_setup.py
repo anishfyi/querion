@@ -177,8 +177,7 @@ def test_the_currency_and_year_follow_the_time_zone_that_was_given(home, standin
     t = terminal(home, standin(claude).url)
     company_answers(t, "Asia/Kolkata")
     t.wait("How may it reach Claude")
-    os.write(t.fd, b"\x03")
-    assert t.end() == 130
+    assert t.stop() == 130
     config = Config.load(home / ".querion" / "querion.yaml")
     assert (config.currency, config.year_starts, config.outputs) == ("INR", 4, {"numbers": "indian"})
 
@@ -188,8 +187,7 @@ def test_stopping_halfway_keeps_what_is_done(home, standin):
     company_answers(t)
     t.wait("How may it reach Claude")
     t.wait("> ")
-    os.write(t.fd, b"\x03")
-    assert t.end() == 130
+    assert t.stop() == 130
     assert "is kept" in t.text and "Traceback" not in t.text
     assert Config.load(home / ".querion" / "querion.yaml").company == "Meridian Home"
 
@@ -199,15 +197,13 @@ def test_stopping_halfway_keeps_what_is_done(home, standin):
     again.answer("Claude API key", GOOD)
     again.wait("Where is your data?")
     again.wait("> ")
-    os.write(again.fd, b"\x03")
-    assert again.end() == 130
+    assert again.stop() == 130
 
     third = terminal(home, standin(claude).url)
     assert "thinks" not in third.answer("Where is your data?", "SQLite file").split("3 of 4")[1]
     third.wait("Path of the file")
     third.wait("> ")
-    os.write(third.fd, b"\x03")
-    assert third.end() == 130
+    assert third.stop() == 130
 
 
 @pytest.mark.docker

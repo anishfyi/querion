@@ -54,6 +54,18 @@ class Terminal:
         os.write(self.fd, f"{reply}\n".encode())
         return shown
 
+    def stop(self) -> int:
+        """Press Ctrl+C, and again after a while when nothing happened, as a person would. A key that comes in the moment
+        before the program listens can get lost."""
+        for _ in range(6):
+            os.write(self.fd, b"\x03")
+            until = time.monotonic() + 5
+            while not self._over() and time.monotonic() < until:
+                self._more(0.1)
+            if self._over():
+                break
+        return self.end()
+
     def _over(self) -> bool:
         if self.status is None:                 # os.waitid would look without taking, but macOS has it only from Python 3.13
             pid, status = os.waitpid(self.pid, os.WNOHANG)

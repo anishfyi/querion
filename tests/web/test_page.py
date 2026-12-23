@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -101,9 +102,25 @@ async def test_data_never_becomes_part_of_the_page(here, browse):
     assert await page.locator(".sheet img, .sheet script").count() == 0
     await page.keyboard.press("Escape")
     await page.goto(here.at + "/")
+    await page.wait_for_selector("#ask")
     await page.keyboard.press("ControlOrMeta+k")
     await page.wait_for_selector("[role=option]")
     assert await page.title() != "owned" and not await page.evaluate("document.body.dataset.owned")
+
+
+async def test_a_key_before_the_page_is_ready_breaks_nothing(here, browse):
+    page = await browse(here)
+
+    async def later(route):
+        await asyncio.sleep(0.5)
+        await route.continue_()
+    await page.route("**/api/me", later)
+    await page.goto(here.at + "/")
+    for key in ("ControlOrMeta+k", "?", "n", "Escape"):
+        await page.keyboard.press(key)
+    await page.wait_for_selector("#ask")                    # and `browse` checks that the page reported no error
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.wait_for_selector("[role=option]")
 
 
 async def test_an_answer_goes_on_after_the_page_is_loaded_again(start, browse):

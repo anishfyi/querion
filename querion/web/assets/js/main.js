@@ -66,7 +66,10 @@ const ACTIONS = [
 
 addEventListener('popstate', show)
 addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return palette(ACTIONS) }
+  const find = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'
+  if (find) e.preventDefault()
+  if (!state.me) return                                   // the page doesn't know yet who is here
+  if (find) return palette(ACTIONS)
   if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
   const field = e.target.closest?.('input, textarea, select, [contenteditable]')
   if (e.key === 'Escape') {
