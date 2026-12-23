@@ -292,7 +292,7 @@ def frame(*, path: str, title: str, about: str, body: str, pages: list[Page], cs
 {robots}<meta property="og:type" content="website"><meta property="og:site_name" content="Querion by Velofy"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(about)}"><meta property="og:url" content="{link}"><meta property="og:image" content="{URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The word Querion beside a Sibyl printed in gold dots">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0c0a" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/sofia-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/theme.js"></script>
 {sheets}
