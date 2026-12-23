@@ -204,7 +204,8 @@ def _fill(value: Any, missing: list[str]) -> Any:
     if isinstance(value, list):
         return [_fill(v, missing) for v in value]
     if isinstance(value, dict):
-        return {k: _fill(v, missing) for k, v in value.items()}
+        # YAML reads a bare `on:` as true, and nobody who writes `on: false` means that.
+        return {{True: "on", False: "off"}.get(k, k) if isinstance(k, bool) else k: _fill(v, missing) for k, v in value.items()}
     return value
 
 
