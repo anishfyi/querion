@@ -2,9 +2,9 @@
 @font-face{font-family:'Schibsted Grotesk';src:url('/fonts/schibsted.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Sofia Sans Extra Condensed';src:url('/fonts/sofia-condensed.woff2') format('woff2');font-weight:250 600;font-display:swap}
 @font-face{font-family:'Commit Mono';src:url('/fonts/commit-mono.woff2') format('woff2');font-weight:400;font-display:swap}
-:root{--ground:#1b18ea;--gink:#f1f0ff;--bar:#eeeefc;--dot:#d3d612;--paper:#f0f0fa;--ink:#0b0a2b;--muted:#4b4a78;--rule:#cdccea;--accent:#1b18ea;--on-accent:#f1f0ff;--act:#1b18ea;--on-act:#f1f0ff;--panel:#e2e2f6;--mark:#1b18ea;--font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-tall:'Sofia Sans Extra Condensed','Schibsted Grotesk',sans-serif;--font-mono:'Commit Mono',ui-monospace,Menlo,monospace;--gut:clamp(18px,3.2vw,52px);--max:1560px;--rad:0px;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#1b18ea;--gink:#f1f0ff;--bar:#eeeefc;--dot:#d3d612;--paper:#08081a;--ink:#ecebfb;--muted:#a3a2cc;--rule:#2a2a55;--accent:#a6a8ff;--on-accent:#0a0a24;--act:#ecebfb;--on-act:#0b0a2b;--panel:#101030;--mark:#a6a8ff;color-scheme:dark}}
-:root[data-theme=dark]{--ground:#1b18ea;--gink:#f1f0ff;--bar:#eeeefc;--dot:#d3d612;--paper:#08081a;--ink:#ecebfb;--muted:#a3a2cc;--rule:#2a2a55;--accent:#a6a8ff;--on-accent:#0a0a24;--act:#ecebfb;--on-act:#0b0a2b;--panel:#101030;--mark:#a6a8ff;color-scheme:dark}
+:root{--ground:#0d0c0a;--gink:#f6efdf;--bar:#f7f1e3;--dot:#dcb873;--paper:#faf9f5;--ink:#141413;--muted:#5e5d58;--rule:#ddd8c9;--accent:#765a33;--on-accent:#faf9f5;--act:#dcb873;--on-act:#141413;--panel:#f0ece0;--mark:#94692a;--lit:#d9b06a;--font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-tall:'Sofia Sans Extra Condensed','Schibsted Grotesk',sans-serif;--font-mono:'Commit Mono',ui-monospace,Menlo,monospace;--gut:clamp(18px,3.2vw,52px);--max:1560px;--rad:0px;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#191611;--gink:#f6efdf;--bar:#f1e8d3;--dot:#dcb873;--paper:#0d0c0a;--ink:#ece4cf;--muted:#a59e8c;--rule:#322e27;--accent:#dcb873;--on-accent:#0d0c0a;--act:#dcb873;--on-act:#141413;--panel:#151310;--mark:#b8873f;--lit:#f0d79f;color-scheme:dark}}
+:root[data-theme=dark]{--ground:#191611;--gink:#f6efdf;--bar:#f1e8d3;--dot:#dcb873;--paper:#0d0c0a;--ink:#ece4cf;--muted:#a59e8c;--rule:#322e27;--accent:#dcb873;--on-accent:#0d0c0a;--act:#dcb873;--on-act:#141413;--panel:#151310;--mark:#b8873f;--lit:#f0d79f;color-scheme:dark}
 
 /* Ground rules every Velofy tool site keeps: reset, focus, copy button, tabs, code. The look itself is in the first part of this file. */
 *,*::before,*::after{box-sizing:border-box}
@@ -95,20 +95,20 @@ h2{font-size:clamp(62px,8vw,144px);margin-left:-.02em}
 .asks button{min-height:36px;padding:6px 0;border:0;background:none;text-align:left;font-weight:500;font-size:clamp(17px,1.3vw,20px);line-height:1.25;letter-spacing:-.018em;color:var(--muted)}
 .asks button:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .asks button[aria-selected=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--accent)}
-/* The blue panel: paper bars at the back, the halftone over them blended by difference, labels and the answer on top. */
+/* The black panel: paper bars at the back, the halftone printed over them in gold, labels and the answer on top. */
 .oracle{display:flex;flex-direction:column;min-width:0;background:var(--ground);color:var(--gink)}
 .print{position:relative;flex:1;min-height:0;isolation:isolate;overflow:clip;background:var(--ground);container-type:inline-size}
-.print canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;color:var(--dot);mix-blend-mode:difference;pointer-events:none}
+.print canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;color:var(--dot);pointer-events:none}
 .chart{position:absolute;inset:auto 0 0;height:43%}
 .chart li{position:absolute;inset:0;pointer-events:none}
 .chart i{position:absolute;inset:0;background:var(--bar);transform-origin:0 100%;transform:translateX(calc(var(--x)*100cqw)) scale(max(0,calc(var(--w) - .004)),var(--v))}
 .chart .veil{z-index:1;opacity:.5}
-.chart p{position:absolute;z-index:2;left:0;top:0;height:100%;color:var(--ground);transform:translate(calc(var(--x)*100cqw),calc((1 - var(--v))*100%))}
+.chart p{position:absolute;z-index:2;left:0;top:0;height:100%;color:#141413;transform:translate(calc(var(--x)*100cqw),calc((1 - var(--v))*100%))}
 .chart em{display:grid;gap:1px;width:calc(var(--w)*100cqw - .4cqw);padding:10px 4px 9px 11px;font-style:normal;background:var(--bar)}
 .chart b{font-weight:650;font-size:clamp(15px,1.32vw,23px);line-height:1.1;letter-spacing:-.045em;white-space:nowrap}
 .chart span{font-size:clamp(14px,1vw,16.5px);line-height:1.2}
 .chart .off p{opacity:0}
-.reply{position:relative;z-index:2;min-height:8.4em;padding:20px var(--gut) 22px clamp(20px,1.9vw,32px);background:var(--bar);color:#0b0a2b}
+.reply{position:relative;z-index:2;min-height:8.4em;padding:20px var(--gut) 22px clamp(20px,1.9vw,32px);background:var(--bar);color:#141413}
 #say{max-width:34em;font-weight:600;font-size:clamp(19px,1.5vw,25px);line-height:1.24;letter-spacing:-.024em}
 #how{max-width:44em;margin-top:6px;font-size:16px;line-height:1.38}
 .oracle ::selection,.who ::selection{background:var(--gink);color:var(--ground)}
@@ -148,6 +148,7 @@ h2{font-size:clamp(62px,8vw,144px);margin-left:-.02em}
 .link{display:flex;gap:30px;padding:20px 0 24px;font-size:16px}.link p{display:flex;align-items:center;gap:11px}
 .link svg{width:14px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6}.link .up svg{transform:scaleY(-1)}
 .who .print{min-height:520px}
+@media(min-width:1001px){.who .print canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}}
 .setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,7vw,120px);padding-top:clamp(110px,13vw,210px)}
 .setup h2,.care h2{font-size:clamp(56px,6.4vw,112px)}
 .code{align-self:start;min-width:0;background:var(--ground);color:var(--gink)}
