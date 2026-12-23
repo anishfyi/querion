@@ -40,7 +40,7 @@ You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or
 claude mcp add querion -- querion mcp --tools
 ```
 
-On a server, use Docker: [run it on a server](https://querion.velofy.co/docs/server/).
+On a server such as Amazon EC2 it installs the same way, and there is a Docker image: [run it on a server](https://querion.velofy.co/docs/server/).
 
 ## What it does
 

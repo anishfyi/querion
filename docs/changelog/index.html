@@ -40,6 +40,9 @@
 <ul>
 <li>The home page told people on a server to copy settings files that the container never reads.</li>
 <li><code>on: false</code> written by hand in <code>querion.yaml</code> now switches a chat app off. YAML reads the bare word <code>on</code> as “true”, so 1.0 didn’t see it and left the app on.</li>
+<li><code>querion doctor</code> and setup find a chat app with a role that nobody described. Before, only the start failed.</li>
+<li>Setup without a person at the keyboard stops at the first wrong key, instead of trying it again and again.</li>
+<li><code>querion learn</code> no longer asks about revenue once an owner has confirmed it.</li>
 </ul>
 <h2 id="1-0-0">1.0.0<a class="at" href="#1-0-0" aria-label="Link to 1.0.0">#</a></h2>
 <p>23 December 2026</p>

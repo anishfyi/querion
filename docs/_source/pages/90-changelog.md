@@ -28,6 +28,9 @@ It has not been called on a real line yet. We tested it with a stand-in for Cher
 
 - The home page told people on a server to copy settings files that the container never reads.
 - `on: false` written by hand in `querion.yaml` now switches a chat app off. YAML reads the bare word `on` as "true", so 1.0 didn't see it and left the app on.
+- `querion doctor` and setup find a chat app with a role that nobody described. Before, only the start failed.
+- Setup without a person at the keyboard stops at the first wrong key, instead of trying it again and again.
+- `querion learn` no longer asks about revenue once an owner has confirmed it.
 
 ## 1.0.0
 

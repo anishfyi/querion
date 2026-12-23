@@ -103,6 +103,7 @@ Calls on FaceTime. [The page on FaceTime](/docs/facetime/) explains them, and `q
 | `way` | `laptop`: Chert's connector runs beside Querion and needs no public address. `server`: Chert announces each call at your web address | `laptop` |
 | `webhook_secret` | For `way: server`. The secret that proves an announcement is from Chert | none, and no call is taken |
 | `host`, `port` | For `way: server`. Where Querion listens for announcements | `127.0.0.1`, `8791` |
+| `connector` | `project`: the id of your Chert project, when you have more than one. `command`: how Chert's connector is started | found by itself, with `npx` |
 
 <!--end-->## web
 

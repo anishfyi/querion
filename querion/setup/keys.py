@@ -34,12 +34,14 @@ def missing(book: Book) -> list[str]:
 
 
 def without_value(config: Config, part: str, name: str) -> list[str]:
-    """The names without a value in one source or one chat app."""
+    """The names without a value in one source, one chat app, or a whole part of the settings."""
     if not config.missing or not config.path:
         return []
     raw = yaml.safe_load(config.path.read_text()) or {}
     held = raw.get(part) or {}
-    entry = held.get(name) if isinstance(held, dict) else next((s for s in held if isinstance(s, dict) and s.get("name") == name), None)
+    entry = held.get(name) if name and isinstance(held, dict) else held
+    if isinstance(held, list):
+        entry = next((s for s in held if isinstance(s, dict) and s.get("name") == name), None)
     return [n for n in dict.fromkeys(_named(entry)) if n in config.missing]
 
 

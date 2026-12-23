@@ -77,6 +77,7 @@ docker compose run --rm querion doctor    <span class="c"># check every part</sp
 <p>Settings, keys and memory live together in a volume called <code>data</code>. The web app answers on this server only, at <code>127.0.0.1:8686</code>. To open it from other computers with a certificate, put a name that leads to your server in <code>.env</code> beside <code>compose.yaml</code>:</p>
 <figure class="block"><pre tabindex="0"><code>echo "QUERION_DOMAIN=querion.example.com" &gt;&gt; .env
 docker compose --profile https up -d</code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
+<p>The image has no packages for <a href="/docs/facetime/">FaceTime calls</a>. For those, install Querion without Docker.</p>
 <p>A database on the server itself is called <code>host.docker.internal</code> from inside the container.</p>
 <h2 id="with-a-service-file-of-your-own">With a service file of your own<a class="at" href="#with-a-service-file-of-your-own" aria-label="Link to With a service file of your own">#</a></h2>
 <p>To give Querion a user of its own, install it for that user and write the service yourself:</p>

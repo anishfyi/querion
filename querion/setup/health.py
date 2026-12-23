@@ -21,6 +21,7 @@ from querion import __version__
 from querion.config import Config, ConfigError
 from querion.setup import packages
 from querion.setup.book import tidy
+from querion.setup.keys import without_value
 from querion.setup.talk import GOLD
 from querion.web import lock
 from querion.web.port import answers, on_port
@@ -113,8 +114,6 @@ def _roles_of_chats(config: Config) -> None:
 
 def _waits(config: Config, part: str, name: str) -> list[Finding]:
     """A part whose key has no value yet. Trying it would only bring a misleading error."""
-    from querion.setup.keys import without_value
-
     names = without_value(config, part, name)
     if not names:
         return []
@@ -265,18 +264,17 @@ async def _calls(config: Config) -> list[Finding]:
 
     if not ready():
         return [Finding("Calls", "bad", NOT_YET, "Take `call:` out of the settings until they are.")]
+    from querion.call.run import check
+
+    if os.environ.get("QUERION_IMAGE"):
+        return [Finding("Calls", "bad", "This image doesn't take calls.", "Install Querion without Docker for them, or set `call.on: false`.")]
     if not packages.has("livekit.agents"):
         return [Finding("Calls", "bad", "The packages for calls aren't installed.", packages.shown("querion[call]"))]
+    if lacks := check(config):  # a code, the number that somebody calls from, Node.js, a key
+        waits = without_value(config, "call", "")
+        return [Finding("Calls", "bad", " ".join(lacks), "querion setup --keys" if waits else "querion setup --calls")]
     works, words = await try_livekit()
-    if not works:
-        return [Finding("Calls", "bad", words, "querion setup --calls")]
-    if not shutil.which("npx"):
-        return [
-            Finding(
-                "Calls", "warn", f"{words} Node.js is missing, and Chert's connector needs it.", "Install Node.js 24 from https://nodejs.org"
-            )
-        ]
-    return [Finding("Calls", "ok", words)]
+    return [Finding("Calls", "ok" if works else "bad", words, "" if works else "querion setup --calls")]
 
 
 def _service(config: Config) -> list[Finding]:

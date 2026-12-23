@@ -60,6 +60,8 @@ echo "QUERION_DOMAIN=querion.example.com" >> .env
 docker compose --profile https up -d
 ```
 
+The image has no packages for [FaceTime calls](/docs/facetime/). For those, install Querion without Docker.
+
 A database on the server itself is called `host.docker.internal` from inside the container.
 
 ## With a service file of your own

@@ -50,6 +50,8 @@ async def try_livekit() -> tuple[bool, str]:
 def add_calls(talk: Talk, book: Book) -> bool:
     if not ready():
         raise ValueError(NOT_YET)
+    if os.environ.get("QUERION_IMAGE"):
+        raise ValueError("This image doesn't take calls. Install Querion without Docker for them: https://querion.velofy.co/docs/server/")
     talk.title("Calls on FaceTime")
     talk.say("You need two accounts, and both are yours, not Querion's:")
     talk.steps(

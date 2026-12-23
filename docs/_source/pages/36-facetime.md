@@ -47,7 +47,7 @@ You call a number on FaceTime and ask. Querion answers, and its picture is a liv
 | Part | What it does | What it costs |
 |---|---|---|
 | A line from [Chert](https://chert.dev) | The phone number, and the way from FaceTime to Querion | $0 for 24 hours, then $25 or $250 a month |
-| A [LiveKit](https://cloud.livekit.io) project | Carries the sound and the picture, and turns speech into text and back | The free plan holds $2.50 of speech, about an hour. After that, $50 a month |
+| A [LiveKit](https://cloud.livekit.io) project | Carries the sound and the picture, and turns speech into text and back | The free plan holds $2.50 of speech, about 50 minutes. After that, from $50 a month |
 | Claude | Does the thinking | As in chat, by use |
 | Node.js 22.12 or later, 24 or 26 | Runs Chert's connector beside Querion | Free |
 
@@ -75,7 +75,9 @@ Then start it, and call your number with FaceTime video:
 querion call
 ```
 
-`querion gateway` answers calls too, together with the chat apps. The computer has to stay on.
+`querion gateway` answers calls too, together with the chat apps, and `querion service on` keeps that running. The computer has to stay on. If your sign-in at Chert has ended when Querion starts, sign in again and restart Querion.
+
+The Docker image doesn't take calls. Install Querion without Docker for them.
 
 ## Try it without a phone
 
@@ -122,5 +124,17 @@ Deepgram hears everything you say, so it also hears the code. All settings, also
 
 ## What we tested
 
-{{call_proof}}
+We ran 252 tests on 24 December 2026. The most important ones hold whole calls on a real LiveKit server, on our own computer, with recorded voices. Chert, the speech companies and Claude were stand-ins.
+
+| What we measured | Result |
+|---|---|
+| Greeting after the call is connected | 0.2 seconds |
+| Your last word to Querion's first sound | 0.7 to 0.8 seconds. Real speech companies and a real question take longer |
+| Silent after you interrupt | 0.6 to 0.7 seconds |
+| Picture | 15 frames a second, at 1280 by 720 |
+| Work for the computer | About a quarter of one processor core, and 371 MB of memory |
+
+A test also says the code and then searches the log, the stored files and everything that Claude would read. The code is in none of them.
+
+**Not tested yet:** a real phone, a real line from Chert, and the real speech companies. So we can't tell you how good Hindi sounds, or how the picture sits on a phone's screen. If you try it, [tell us how it went]({{github}}/issues).
 <!--end-->

@@ -15,8 +15,9 @@ Follow the steps in order. Every command here can run without a terminal of its 
 ## Step 1: ask
 
 - **Where shall it run?** This computer, or a server such as Amazon EC2. Chat apps stop when the computer sleeps, so a team needs a server or a Mac that stays awake.
-- **The company:** its name, currency (for example INR) and time zone (for example Asia/Kolkata).
+- **The company:** its name, what it does, its currency (for example INR), its time zone (for example Asia/Kolkata) and the month in which its financial year starts.
 - **The data:** which database, business app or files. [All kinds and their settings](https://querion.velofy.co/docs/sources/)
+- **Who may see what:** with `everyone: member`, everybody in the Slack or Teams workspace may ask about all the data. Without that line, each new person needs a code. [Roles](https://querion.velofy.co/docs/people/) can hide tables.
 - **Where they want to ask:** the terminal and a web page are always there. Slack, Telegram and Discord need no public address, so they are the quickest. WhatsApp and Teams need one with HTTPS.
 - **What thinks:** a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry. A Claude plan (Free, Pro, Max, Team) can't run Querion. If the person has only a plan, or wants to pay nothing more, go to "Without a key" below.
 
@@ -41,6 +42,7 @@ company: Example Textiles
 about: Sells bed linen online and in six stores.
 currency: INR
 timezone: Asia/Kolkata
+year_starts: April                     # January when left out
 sources:
   - name: shop
     kind: postgres
@@ -49,11 +51,13 @@ channels:
   slack:
     bot_token: ${SLACK_BOT_TOKEN}
     app_token: ${SLACK_APP_TOKEN}
-    everyone: member                   # everybody in this workspace may ask
+    everyone: member                   # everybody in this workspace may ask, about everything
 people:
   members:
-    - {name: Asha, role: owner}
+    - {name: Asha, role: owner, slack: U0123456789}     # Slack: profile, three dots, Copy member ID
 ```
+
+The person who decides is the `owner` and needs their id from the chat app here, or they come in as anybody else. Telegram and Discord have no `everyone`.
 
 Then:
 
@@ -86,6 +90,8 @@ querion setup --keys
 
 It asks for each key that the settings name and that has no value yet. Nothing they type is shown. It goes into `~/.querion/.env`, which only they can read. On a server, they sign in to the server first and run it there.
 
+A key that a service refuses is typed again by its name: `querion setup --keys SLACK_BOT_TOKEN`.
+
 A Claude API key comes from https://platform.claude.com/settings/keys. With Amazon Bedrock on EC2, no key is needed: see below.
 
 ## Step 5: check until nothing is broken
@@ -94,7 +100,7 @@ A Claude API key comes from https://platform.claude.com/settings/keys. With Amaz
 querion doctor --json
 ```
 
-A list of parts. Each has `state` (`ok`, `warn`, `bad`, or `off` for what isn't used), `words` and `fix`. The command ends with 0 when nothing is `bad`. Do what `fix` says and run it again. When a login can write, `fix` names the command that shows how to make one that can't.
+A list of parts. Each has `state` (`ok`, `warn`, `bad`, or `off` for what isn't used), `words`, `fix` and `person`. The command ends with 0 when nothing is `bad`. Do what `fix` says and run it again. Where `person` is true, **the person runs the fix** in a terminal of their own, because it asks for a key or shows one. That includes `querion setup --read-only shop`, which makes a login that can't change data.
 
 Then let it read the tables once, and ask something that the person can check:
 
@@ -103,7 +109,9 @@ querion learn
 querion ask "How many orders did we have last week?"
 ```
 
-`learn` drafts what the company's numbers mean, in `~/.querion/meaning.yaml`. Show the person the drafts and ask whether they are right, above all what counts as revenue. Each question costs a few cents of Claude.
+`learn` drafts what the company's numbers mean, in `~/.querion/meaning.yaml`. Show the person each metric and ask whether it is right, above all what counts as revenue. Correct its `sql` and `about` in that file, and write `confirmed: true` under each one that the person agrees with. Look at the metrics that build on it too, such as the average order. Each question costs a few cents of Claude.
+
+To change the settings later, change `answers.yaml` and run `querion setup --answers answers.yaml` again. The keys stay.
 
 ## Step 6: keep it running
 
@@ -114,9 +122,13 @@ querion service on
 querion service
 ```
 
-It uses systemd on Linux and launchd on a Mac, starts again after an error, and needs no `sudo`. On some servers it says that one `sudo loginctl enable-linger` is needed, so that it goes on after sign-out. After each change of the settings: `querion service restart`. Its last words: `querion service log`. With Docker, leave this out: [On a server](https://querion.velofy.co/docs/server/#with-docker).
+It uses systemd on Linux and launchd on a Mac, starts again after an error, and needs no `sudo`. On some servers it says that one `sudo loginctl enable-linger` is needed, so that it goes on after sign-out. After each change of the settings: `querion service restart`. Its last words: `querion service log`.
 
-Last, the person writes to Querion in the app. The first person who isn't listed gets a code. Let them in with `querion approve CODE --role owner`, after the person has said that the code is theirs.
+The web page is at `http://127.0.0.1:8686`, on that computer only. **The person runs** `querion web`, which prints a link that lets them in. When Querion is on a server, they first open a tunnel from their own computer, `ssh -L 8686:127.0.0.1:8686 user@server`, and then open the link there. For a page that several people use: [a public address](https://querion.velofy.co/docs/server/#do-you-need-a-public-address).
+
+With Docker, leave out this step: [On a server](https://querion.velofy.co/docs/server/#with-docker).
+
+Last, the person writes to Querion in the app. Somebody who isn't listed and has no role through `everyone` gets a code. Let them in with `querion approve CODE --role member`, after the person has said whose code it is.
 
 ## On Amazon EC2
 
