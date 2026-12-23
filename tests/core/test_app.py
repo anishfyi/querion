@@ -102,7 +102,8 @@ async def test_stop_ends_the_work_and_the_thread_goes_on(tmp_path):
     cfg = config(tmp_path)
     app = Querion(cfg, Library(cfg, [Shop(slow=5)]), Script([READ, "x"], ["Hello."]), bench=Bench)
     task = asyncio.create_task(app.ask(Question("a", OWNER, thread="a")))
-    await asyncio.sleep(0.1)
+    while not app.brain.heard:                  # a slow machine needs a moment to begin
+        await asyncio.sleep(0.01)
     assert await app.stop("a") and (await task).status == "stopped"
     assert not await app.stop("a")
     assert (await app.ask(Question("b", OWNER, thread="a"))).text == "Hello."
