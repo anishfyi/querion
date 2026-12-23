@@ -396,9 +396,9 @@ def main() -> None:
     write("index.html", frame(path="/", title=SITE["title"], about=SITE["about"], body=home, pages=pages, css=("home",), js=("ask", "sibyl", "scenes"), kind="home", call=False,
                               data={"@context": "https://schema.org", "@graph": [software, {"@type": "WebSite", "name": "Querion", "url": URL + "/"}]}))
 
-    about = "Querion for companies: the same open source data analyst, set up with the people who build it, inside your own cloud. Book a call."
+    about = "A data analyst that hunts through your live data, finds what changed and why, and hands you the report. In your cloud, or with a model hosted inside your own network. Book a call."
     company = fill((HERE / "enterprise.html").read_text())
-    write("enterprise/index.html", frame(path="/enterprise/", title="Querion Enterprise: your analyst, in your own cloud", about=about, body=company, pages=pages, css=("enterprise",), js=("sibyl",), kind="firm", call=False,
+    write("enterprise/index.html", frame(path="/enterprise/", title="Querion Enterprise: it hunts, you decide", about=about, body=company, pages=pages, css=("enterprise",), js=("sibyl", "hunt"), kind="firm", call=False,
                                          data={"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Querion Enterprise", "description": about, "url": URL + "/enterprise/", "about": {"@id": URL + "/#querion"}}]}))
 
     index: list[dict] = [{"u": "/enterprise/", "p": "Enterprise", "g": "Product", "h": "", "t": plain(re.sub(r"<pre.*?</pre>", " ", company, flags=re.S))}]

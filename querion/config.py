@@ -34,13 +34,19 @@ class SourceSettings:
 @dataclass
 class BrainSettings:
     """Claude through an API key or a cloud provider. A Claude plan can't be used here: Anthropic doesn't allow
-    products to run on one. People with a plan add Querion's tools to their own Claude Code instead (`querion mcp`)."""
+    products to run on one. People with a plan add Querion's tools to their own Claude Code instead (`querion mcp`).
+
+    `own` is a model on the company's own servers, behind anything that speaks the Messages API: vLLM, Ollama, llama.cpp or LM Studio."""
 
     model: str = "claude-opus-5-6"
     fast_model: str = "claude-sonnet-5-6"     # calls, helpers and short lookups
     effort: str = "low"               # low was as right as medium in the test set, and quicker
-    provider: str = "anthropic"               # or "bedrock", "vertex", "foundry"
+    provider: str = "anthropic"               # or "bedrock", "vertex", "foundry", "own"
     settings: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.provider == "own" and self.fast_model == type(self).fast_model:
+            self.fast_model = self.model            # a server of your own often holds one model, and never a Claude
 
 
 @dataclass

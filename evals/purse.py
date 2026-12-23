@@ -89,8 +89,8 @@ def listen() -> None:
         return
     price = claude_api.cost
 
-    def cost(model: str, usage: Any) -> Any:
-        spent = price(model, usage)
+    def cost(model: str, usage: Any, **more: Any) -> Any:
+        spent = price(model, usage, **more)
         meter = METER.get()
         if meter:
             meter.add(dollars=spent.dollars, read=spent.read, cached=spent.cached, written=spent.written, model=model)

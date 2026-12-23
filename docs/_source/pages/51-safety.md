@@ -36,7 +36,9 @@ Links and pictures are taken out of answers unless they lead to Querion's own ad
 | The chat app you use | The answer, its charts and files |
 | Velofy | Nothing. Querion sends us no usage data |
 
-[Anthropic's terms for the API](https://www.anthropic.com/legal/commercial-terms) say how they treat what you send. If some columns must never leave, put them under `hide` for every role, or better, don't grant them to Querion's login.
+[Anthropic's terms for the API](https://www.anthropic.com/legal/commercial-terms) say how they treat what you send. From version 1.2, you can use [a model on your own servers](/docs/installation/#a-model-on-your-own-servers). The first row of the table then goes to your server, and nothing goes to Anthropic or a cloud provider.
+
+If some columns must never leave, put them under `hide` for every role, or better, don't grant them to Querion's login.
 
 ## What stays
 

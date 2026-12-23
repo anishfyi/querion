@@ -1,16 +1,60 @@
 <main id="main">
-<section class="front"><div class="say"><h1>Querion for the whole company</h1><p class="sub">The same open source analyst, set up together with the people who build it, inside your own cloud.</p>
-<div class="get"><a class="meet big" href="{{call}}">Book a call</a><a class="go" href="#roles">See what each person sees</a></div>
-<p class="fine">30 minutes, by video. Pick a time that suits you, and it is booked at once.</p></div>
+<section class="front"><div class="say"><h1><span>It hunts.</span> <span>You decide.</span></h1><p class="sub">Querion searches your live data, finds what changed and why, and hands you the report. We can host the model inside your own walls too, so your data stays with you.</p>
+<div class="get"><a class="meet big" href="{{call}}">Book a call</a><a class="go" href="#hunt">Watch it hunt</a></div></div>
 <div class="print"><canvas data-src="/assets/img/enterprise.webp" data-focus=".5 .5" aria-hidden="true"></canvas></div></section>
 
-<section class="wrap with" aria-labelledby="with-h"><div class="intro"><h2 id="with-h">We set it up with you</h2><p>Your data stays with you, and so do the keys. We bring the experience of having built it.</p></div>
-<ol class="pillars">
-<li><h3>In your cloud</h3><p>On Amazon EC2, any Linux server or Docker, in the same network as your data. Velofy hosts nothing and receives nothing.</p><a href="/docs/server/">Where it runs</a></li>
-<li><h3>Claude on your contract</h3><p>Through Amazon Bedrock, Google Vertex AI or Microsoft Foundry, with the sign-in your server already has. An Anthropic key works too.</p><a href="/docs/installation/#a-cloud-provider">Choose a provider</a></li>
-<li><h3>Your words</h3><p>What counts as revenue, when your year starts, who is an active customer. We write it down with your team, and every answer uses it.</p><a href="/docs/words/">How it learns them</a></li>
-<li><h3>Your roles</h3><p>Which tables and columns each team may ask about, and what must stay hidden from everyone.</p><a href="/docs/people/">People and roles</a></li>
-</ol></section>
+<section class="proof-row" aria-label="Measured"><div class="wrap"><dl><div><dt>98%</dt><dd>of 120 test questions answered right</dd></div><div><dt>9 s</dt><dd>for a whole answer, half of them faster</dd></div><div><dt>0</dt><dd>changes it can make to your data with a login that only reads</dd></div></dl><p>Measured with Claude Opus 5.6 on a made-up company. <a href="/docs/test-results/">How we test, and every result</a></p></div></section>
+
+<section class="hunt" id="hunt" aria-labelledby="hunt-h"><div class="wrap">
+<div class="intro"><h2 id="hunt-h">One question, ten checks, half a minute</h2><p>It looks everywhere a good analyst would look, in all your sources, and rules things out as it goes.</p></div>
+<div class="chase" data-chase>
+<div class="track"><p class="q">“Which of our stores should I worry about most, and why?”</p>
+<ol>
+<li><b>Sales of every store, by month</b><i>shop</i><span>Nagpur stands out</span></li>
+<li><b>Targets of every store</b><i>office</i><span>54.3% reached</span></li>
+<li><b>December so far, against last year</b><i>shop</i><span>Down 50.8%</span></li>
+<li class="out"><b>Margin by store</b><i>shop</i><span>Same everywhere</span></li>
+<li><b>Who works where</b><i>office</i><span>Nagpur has 2 of 5</span></li>
+<li><b>Nagpur, month by month</b><i>shop</i><span>Down all year</span></li>
+<li class="key"><b>Who left Nagpur, and when</b><i>office</i><span>The manager</span></li>
+<li><b>Sales against target</b><i>both</i><span>₹17.8 lakh short</span></li>
+<li class="out"><b>Nagpur by kind of product</b><i>shop</i><span>All fell, 43% to 66%</span></li>
+<li><b>Fewer orders, or smaller ones?</b><i>shop</i><span>54.6% fewer</span></li>
+</ol>
+<p class="clock"><button type="button" class="again">Run it again</button><span><b data-clock>31 s</b> in the real run</span></p></div>
+<div class="sheet"><p class="kind">The report</p><h3>Nagpur, clearly.</h3>
+<p>From September to November it sold ₹6.8 lakh, down 53.5% on the same months last year, while every other store open in both years grew.</p>
+<ol class="stores" aria-label="Net sales, September to November, against the year before"><li style="--v:-53.5"><span>Nagpur</span><b>−53.5%</b></li><li style="--v:2.9"><span>Lucknow</span><b>+2.9%</b></li><li style="--v:4.5"><span>Delhi</span><b>+4.5%</b></li><li style="--v:7"><span>Mumbai</span><b>+7.0%</b></li><li style="--v:8.6"><span>Jaipur</span><b>+8.6%</b></li><li style="--v:10.2"><span>Kolkata</span><b>+10.2%</b></li><li style="--v:21.1"><span>Bengaluru</span><b>+21.1%</b></li></ol>
+<p><strong>The team has shrunk.</strong> The store manager left on 26 January, and two of the three salespeople left on 7 March and 26 May.</p>
+<p class="do">Make a Nagpur store manager the priority hire.</p>
+<p class="but">It also said what it can’t prove: “The timing makes staffing the likeliest reason, but it doesn’t prove it.”</p></div></div>
+<p class="fine">A recorded run on the made-up company in <code>querion demo</code>, played faster and shortened. The real one read two databases with 10 queries in 31 seconds and cost $0.15 with Claude Opus 5.6. The words of the report are Querion’s own. We drew the bars from the same data.</p>
+</div></section>
+
+<section class="wrap keep" aria-labelledby="keep-h"><div class="intro"><h2 id="keep-h">Say it once, and it keeps watch</h2><p>Ask in Slack, Teams, WhatsApp or on its own page. It reads your live data each time, so nobody waits for last night’s export.</p></div>
+<dl>
+<div><dt>“Every Monday at 9, send us last week by store.”</dt><dd>A fresh report in the channel you name, made from that morning’s data. <a href="/docs/schedules/">Schedules</a></dd></div>
+<div><dt>“Tell me when refunds go above normal.”</dt><dd>It learns what is normal for that weekday and writes when something is off. <a href="/docs/schedules/#alerts">Alerts</a></dd></div>
+<div><dt>“Make slides from that for the board.”</dt><dd>PowerPoint with charts you can edit, Excel, or a Power BI project, from the numbers it just checked. <a href="/docs/outputs/">Files</a></dd></div>
+<div><dt>“Keep this as a page.”</dt><dd>A dashboard that reads the data again whenever somebody opens it, with that person’s own rights. <a href="/docs/outputs/#dashboards">Dashboards</a></dd></div>
+</dl></section>
+
+<section class="house" id="model" aria-labelledby="house-h"><div class="wrap">
+<div class="intro"><h2 id="house-h">Keep the model in the house</h2><p>You choose where the thinking happens. We host an open model on your own machines, or connect the Claude contract that you already have.</p></div>
+<div class="tabs" role="tablist" aria-label="Where the model runs"><button type="button" role="tab" id="h0" aria-controls="k0" aria-selected="true" data-at="own">On your machines</button><button type="button" role="tab" id="h1" aria-controls="k1" aria-selected="false" tabindex="-1" data-at="cloud">In your cloud</button><button type="button" role="tab" id="h2" aria-controls="k2" aria-selected="false" tabindex="-1" data-at="api">At Anthropic</button></div>
+<div class="plan" data-at="own" aria-hidden="true"><div class="walls"><p>Your network</p><ul><li>Your data</li><li>Querion</li><li>Your people</li></ul></div><div class="cloud"><p>Your cloud account</p></div><div class="away"><p>Outside</p></div><span class="wire"><i>The rows for one answer</i></span><b class="mind"><i></i>The model</b></div>
+<div class="terms">
+<div role="tabpanel" id="k0" aria-labelledby="h0"><h3>Nothing leaves</h3><p>An open model on your own graphics cards. We choose it with you, size the machines, install it and look after it. Questions, rows and answers stay in your network when people ask on Querion’s own page.</p><p class="note">Our 98% was measured with Claude, and an open model can score lower. So we put the same 120 questions to yours and show you its score before you decide. It is our newest option, and no company runs it yet. <a href="/docs/test-results/#a-model-on-your-own-servers">What we have tested</a></p></div>
+<div role="tabpanel" id="k1" aria-labelledby="h1" hidden><h3>On the contract you have</h3><p>Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry, with the sign-in that your server already has. The rows for an answer go to your cloud provider, and to nobody else.</p><p class="note"><a href="/docs/installation/#a-cloud-provider">Set up a cloud provider</a></p></div>
+<div role="tabpanel" id="k2" aria-labelledby="h2" hidden><h3>Nothing to host</h3><p>Claude with a key from Anthropic. The quickest way to start, and the one we test with. The rows for an answer go to Anthropic. Columns that you hide never do.</p><p class="note"><a href="/docs/installation/#a-claude-api-key">Set up a key</a></p></div>
+</div>
+<p class="fine">Velofy receives nothing in any of the three. An answer in Slack, Teams or WhatsApp also passes through that app.</p>
+</div></section>
+
+<section class="two" aria-label="For startups and for enterprises">
+<div class="young"><h2>Startups: your first data analyst</h2><p>Connect Postgres, Stripe and your spreadsheets, and ask from Slack. You need no data team and no dashboards first. The program is free, and we get you from the first query to the Monday report.</p><a class="meet big" href="{{call}}">Book a call</a></div>
+<div class="grown"><h2>Enterprises: one for every team</h2><p>Sales, finance and the shop floor ask the same Querion, and each sees its own part. It runs in your cloud or in your own racks, with a record of who asked what.</p><a class="meet big" href="{{call}}">Book a call</a></div>
+</section>
 
 <section class="seen" id="roles" aria-labelledby="roles-h"><div class="wrap">
 <div class="intro"><h2 id="roles-h">One question, three people</h2><p>Your role decides what Querion can read for you. What you may not see isn’t in the answer, and the model never hears its name.</p></div>
@@ -26,18 +70,26 @@
 <p class="fine">The company is made up, and so are its customers. The numbers are its sales from 1 to 23 December 2026. We ran the query through Querion’s check with each role, and the sentences in quotes are what the check said.</p>
 </div></section>
 
-<section class="wrap both" aria-labelledby="both-h"><div class="intro"><h2 id="both-h">Nothing is held back</h2><p>There is one Querion, and all of it is free. The enterprise edition adds people, not locked features.</p></div>
+<section class="wrap with" aria-labelledby="with-h"><div class="intro"><h2 id="with-h">From the call to the first report</h2></div>
+<ol class="pillars">
+<li><h3>We talk</h3><p>30 minutes, by video. Where your data lives, which decisions wait for it, and what has to stay hidden.</p></li>
+<li><h3>We set it up</h3><p>In your cloud or on your machines: the sources, the model, your words for things like revenue, and who may see what.</p></li>
+<li><h3>You test it</h3><p>Ask what you already know. Every number comes with the query that made it, so your team can check it line by line.</p></li>
+<li><h3>Your teams ask</h3><p>In the apps they already use. Reports go out on their own, and we are there when something is off.</p></li>
+</ol></section>
+
+<section class="wrap both" aria-labelledby="both-h"><div class="intro"><h2 id="both-h">Nothing is held back</h2><p>There is one Querion, and all of it is open source. The enterprise edition adds people and a home for your model, not locked features.</p></div>
 <div class="tbl" tabindex="0" role="region" aria-label="The two editions"><table><thead><tr><td></td><th scope="col">Open source</th><th scope="col">Enterprise</th></tr></thead><tbody>
 <tr><th scope="row">The program</th><td>All of it, under the MIT licence</td><td>The same program, the same licence</td></tr>
-<tr><th scope="row">Setting it up</th><td>You, or your coding agent, with the guide</td><td>Together with us, in your cloud</td></tr>
+<tr><th scope="row">Setting it up</th><td>You, or your coding agent, with the guide</td><td>Together with us, in your cloud or on your machines</td></tr>
+<tr><th scope="row">The model</th><td>You bring it and pay for it</td><td>We connect yours, or host an open one in your house</td></tr>
 <tr><th scope="row">Sources, words and roles</th><td>You write them</td><td>We write them with your team</td></tr>
 <tr><th scope="row">When you are stuck</th><td>Documentation and GitHub</td><td>You talk to the people who build it</td></tr>
-<tr><th scope="row">Claude</th><td>You pay Anthropic or your cloud provider</td><td>The same</td></tr>
 <tr><th scope="row">Price</th><td>Free</td><td><a href="{{call}}">We agree on it on the call</a></td></tr>
 </tbody></table></div></section>
 
 <section class="wrap care" aria-labelledby="ask-h"><h2 id="ask-h">What your security team will ask</h2><dl>
-<div><dt>Where does our data go?</dt><dd>The rows read for an answer go to Claude, at Anthropic or at your cloud provider. The answer goes to the app you asked in. <a href="/docs/safety/#what-leaves-your-computer">The full list</a></dd></div>
+<div><dt>Where does our data go?</dt><dd>To the model that you chose, and to the app you asked in. With a model on your machines and Querion’s own page, it stays in your network. <a href="/docs/safety/#what-leaves-your-computer">The full list</a></dd></div>
 <div><dt>Can it change anything?</dt><dd>It only reads. It checks every query, opens a read-only session where the database has one, and should get a login that can’t write. That login is the real lock. <a href="/docs/safety/">All three</a></dd></div>
 <div><dt>Is there a record?</dt><dd>Yes. Who asked, when, and which queries ran. It stays on your server and leaves out the results. <a href="/docs/people/#who-asked-what">The log</a></dd></div>
 <div><dt>Does it have single sign-on?</dt><dd>Not on its own web page yet: people get an invitation and choose a password. In Slack and Teams, your colleagues ask from the account they already have.</dd></div>

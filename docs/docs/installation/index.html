@@ -42,7 +42,7 @@
 <figure class="block"><pre tabindex="0"><code>querion demo</code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
 <p>This makes a shop called Example Textiles on your computer, with orders, payments, stock and a few problems for you to find. Its data always ends today. Ask it “How did last week go?” or “Why were online sales low in the middle of November?”</p>
 <h2 id="choose-how-querion-reaches-claude">Choose how Querion reaches Claude<a class="at" href="#choose-how-querion-reaches-claude" aria-label="Link to Choose how Querion reaches Claude">#</a></h2>
-<p>Claude, by Anthropic, does the thinking. Querion needs its own access to it.</p>
+<p>Claude, by Anthropic, does the thinking. Querion needs its own access to it. If nothing may leave your network, there is also <a href="#a-model-on-your-own-servers">a model on your own servers</a>.</p>
 <h3 id="a-claude-api-key">A Claude API key<a class="at" href="#a-claude-api-key" aria-label="Link to A Claude API key">#</a></h3>
 <p>This is the usual way. Make a key at <a href="https://platform.claude.com/">platform.claude.com</a> and give it to <code>querion setup</code>. It is kept in the file <code>.env</code> beside your settings:</p>
 <figure class="block"><pre tabindex="0"><code>ANTHROPIC_API_KEY=your-key</code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
@@ -54,6 +54,22 @@
   settings:
     aws_region: us-east-1</code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
 <aside class="mind"><p><strong>One thing to know about the model.</strong> Claude Opus 5.6, the standard, works only with an account that lets Anthropic keep data for 30 days (<a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention">their page</a>). If yours doesn’t, set <code>model: claude-opus-5-5</code> and <code>fast_model: claude-sonnet-5-5</code> under <code>brain</code>.</p></aside>
+<h3 id="a-model-on-your-own-servers">A model on your own servers<a class="at" href="#a-model-on-your-own-servers" aria-label="Link to A model on your own servers">#</a></h3>
+<aside class="mind"><p><strong>This comes with version 1.2</strong>, which isn’t released yet. To try it now, install Querion from the source code.</p></aside>
+<p>Querion can think with an open model that runs inside your network. The server has to speak the Messages API, as vLLM, Ollama, llama.cpp and LM Studio do. Name it in the settings:</p>
+<figure class="block"><pre tabindex="0"><code>brain:
+  provider: own
+  model: the-name-on-your-server
+  settings:
+    base_url: http://10.0.0.5:8000
+    api_key: ${QUERION_MODEL_KEY}    <span class="c"># only if your server wants one</span></code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
+<p>Three things decide whether it works well:</p>
+<ul>
+<li><strong>The model calls tools.</strong> Querion reads your data by calling them. vLLM needs <code>--enable-auto-tool-choice</code> and the <code>--tool-call-parser</code> for your model.</li>
+<li><strong>Its window is large enough.</strong> Plan for 64,000 tokens or more.</li>
+<li><strong>It is good enough for you.</strong> <a href="/docs/test-results/">Our results</a> are for Claude, and an open model can score lower. Ask it things you already know before you rely on it.</li>
+</ul>
+<p><code>querion setup</code> asks for the address and tests whether the model calls tools. Querion follows no redirect from your server and never sends it a Claude key. We can also <a href="/enterprise/#model">host the model with you</a>.</p>
 <h3 id="in-your-own-claude-code">In your own Claude Code<a class="at" href="#in-your-own-claude-code" aria-label="Link to In your own Claude Code">#</a></h3>
 <p>For one person who uses a coding agent. This adds Querion’s reading tools to your own Claude Code or Codex, and needs no key:</p>
 <figure class="block"><pre tabindex="0"><code>claude mcp add querion -- querion mcp --tools     <span class="c"># Claude Code</span>
@@ -65,7 +81,7 @@ codex mcp add querion -- querion mcp --tools      <span class="c"># Codex</span>
 <p>It takes about ten minutes, asks four things and tests each answer:</p>
 <ol>
 <li><strong>Your company</strong>: its name, currency, time zone, and when your financial year begins.</li>
-<li><strong>What thinks</strong>: a Claude API key, a cloud provider, or your own Claude Code.</li>
+<li><strong>What thinks</strong>: a Claude API key, a cloud provider, or your own Claude Code. From version 1.2, also a model on your own servers.</li>
 <li><strong>Your data</strong>: a source and its login. If the login could write, setup shows you how to make one that can’t.</li>
 <li><strong>Where you ask</strong>: chat apps, and who may open the web page.</li>
 </ol>

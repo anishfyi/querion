@@ -52,7 +52,7 @@ This makes a shop called Example Textiles on your computer, with orders, payment
 
 ## Choose how Querion reaches Claude
 
-Claude, by Anthropic, does the thinking. Querion needs its own access to it.
+Claude, by Anthropic, does the thinking. Querion needs its own access to it. If nothing may leave your network, there is also [a model on your own servers](#a-model-on-your-own-servers).
 
 ### A Claude API key
 
@@ -77,6 +77,29 @@ brain:
 
 > **One thing to know about the model.** Claude Opus 5.6, the standard, works only with an account that lets Anthropic keep data for 30 days ([their page](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)). If yours doesn't, set `model: claude-opus-5-5` and `fast_model: claude-sonnet-5-5` under `brain`.
 
+### A model on your own servers
+
+> **This comes with version 1.2**, which isn't released yet. To try it now, install Querion from the source code.
+
+Querion can think with an open model that runs inside your network. The server has to speak the Messages API, as vLLM, Ollama, llama.cpp and LM Studio do. Name it in the settings:
+
+```yaml
+brain:
+  provider: own
+  model: the-name-on-your-server
+  settings:
+    base_url: http://10.0.0.5:8000
+    api_key: ${QUERION_MODEL_KEY}    # only if your server wants one
+```
+
+Three things decide whether it works well:
+
+- **The model calls tools.** Querion reads your data by calling them. vLLM needs `--enable-auto-tool-choice` and the `--tool-call-parser` for your model.
+- **Its window is large enough.** Plan for 64,000 tokens or more.
+- **It is good enough for you.** [Our results](/docs/test-results/) are for Claude, and an open model can score lower. Ask it things you already know before you rely on it.
+
+`querion setup` asks for the address and tests whether the model calls tools. Querion follows no redirect from your server and never sends it a Claude key. We can also [host the model with you](/enterprise/#model).
+
 ### In your own Claude Code
 
 For one person who uses a coding agent. This adds Querion's reading tools to your own Claude Code or Codex, and needs no key:
@@ -99,7 +122,7 @@ querion setup
 It takes about ten minutes, asks four things and tests each answer:
 
 1. **Your company**: its name, currency, time zone, and when your financial year begins.
-2. **What thinks**: a Claude API key, a cloud provider, or your own Claude Code.
+2. **What thinks**: a Claude API key, a cloud provider, or your own Claude Code. From version 1.2, also a model on your own servers.
 3. **Your data**: a source and its login. If the login could write, setup shows you how to make one that can't.
 4. **Where you ask**: chat apps, and who may open the web page.
 

@@ -1,4 +1,7 @@
-"""Claude through its API, with Querion's own loop. This is what teams and servers use."""
+"""Claude through its API, with Querion's own loop. This is what teams and servers use.
+
+A model on the company's own servers takes the same road: vLLM, Ollama, llama.cpp and LM Studio all speak the Messages API.
+They know less of it, so `own` leaves out what only Claude has, and asks for a shape through a tool."""
 
 from __future__ import annotations
 
@@ -20,6 +23,7 @@ PRICES = {
     "claude-fable-5-2": (8.0, 40.0, 0.20, 10.0), "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
 }
 _FALLBACK = "server-side-fallback-2026-07-01"
+_OWN_TOKENS = 8_000             # for one reply of an own model; it has to fit into the model's window together with the question
 _MAX_TOKENS = 32_000
 # After a tool result, Claude's plain text only arrives when the whole reply is finished. What it writes
 # into a tool arrives word by word, so a person who is watching gets the answer through this one.
@@ -36,6 +40,7 @@ _ANSWER = {
         },
     },
 }
+_GIVE = "give"
 _SEEN = "The person has seen this."
 _SEEN_EARLY = "The person has already seen this. If the other results add to it or one of them failed, call answer again with only what is new."
 _LAST_ROUND = "This was the last round of reads. Answer now with what you have, and say plainly what is still open."
@@ -45,7 +50,9 @@ class ClaudeApi(Brain):
     def __init__(self, settings: BrainSettings) -> None:
         super().__init__(settings)
         self.first_party = settings.provider == "anthropic"
+        self.own = settings.provider == "own"
         options = {"max_retries": 4, **settings.settings}
+        self.most = _MAX_TOKENS
         try:
             match settings.provider:
                 case "anthropic":
@@ -56,10 +63,13 @@ class ClaudeApi(Brain):
                     self.client = anthropic.AsyncAnthropicVertex(**options)
                 case "foundry":
                     self.client = anthropic.AsyncAnthropicFoundry(**options)
+                case "own":
+                    self.most = int(options.pop("max_tokens", 0) or _OWN_TOKENS)
+                    self.client = _own_client(settings.model, options)
                 case other:
-                    raise BrainError(f"brain.provider is '{other}'. Use anthropic, bedrock, vertex or foundry.")
-        except (anthropic.AnthropicError, TypeError, ImportError) as exc:
-            raise BrainError(f"The Claude client didn't start: {str(exc)[:200]}") from exc
+                    raise BrainError(f"brain.provider is '{other}'. Use anthropic, bedrock, vertex, foundry or own.")
+        except (anthropic.AnthropicError, TypeError, ValueError, ImportError) as exc:
+            raise BrainError(f"The {'client for your model' if self.own else 'Claude client'} didn't start: {str(exc)[:200]}") from exc
 
     async def talk(
         self, system: list[str], tools: list[Tool], *, model: str, effort: str, before: list[tuple[str, str]] | None = None, live: bool = False,
@@ -67,6 +77,8 @@ class ClaudeApi(Brain):
         return ApiTalk(self, system, tools, model or self.settings.model, effort, before or [], live)
 
     async def think(self, system: str, prompt: str, schema: dict[str, Any], *, model: str = "", effort: str = "medium") -> dict[str, Any]:
+        if self.own:
+            return (await self._think_by_tool(system, prompt, schema, model))[0]
         request = {
             "model": model or self.settings.model, "max_tokens": _MAX_TOKENS, "system": system,
             "messages": [{"role": "user", "content": prompt}],
@@ -78,7 +90,7 @@ class ClaudeApi(Brain):
                 async with self.client.beta.messages.stream(**request) as stream:
                     message = await stream.get_final_message()
             except anthropic.APIError as exc:
-                raise BrainError(explain(exc)) from exc
+                raise BrainError(self.explain(exc)) from exc
             if message.stop_reason == "refusal":
                 raise BrainError("Claude declined this request.")
             try:
@@ -88,6 +100,42 @@ class ClaudeApi(Brain):
             except (ValueError, jsonschema.ValidationError):
                 continue
         raise BrainError("Claude's answer didn't have the expected shape, twice.")
+
+    async def _think_by_tool(self, system: str, prompt: str, schema: dict[str, Any], model: str) -> tuple[dict[str, Any], bool]:
+        """The shape as the arguments of a tool, since not every server can hold a model to a schema. A model that writes the
+        same JSON as text is understood too. Also says whether it used the tool."""
+        request: dict[str, Any] = {
+            "model": model or self.settings.model, "max_tokens": self.most, "system": system,
+            "messages": [{"role": "user", "content": f"{prompt}\n\nGive your answer by calling the tool `{_GIVE}` once."}],
+            "tools": [{"name": _GIVE, "description": "Your answer, in the shape that is needed.", "input_schema": _closed(schema)}],
+        }
+        for _ in range(3):
+            try:
+                async with self.client.beta.messages.stream(**request) as stream:
+                    message = await stream.get_final_message()
+            except (anthropic.APIError, ValueError) as exc:
+                raise BrainError(self.explain(exc)) from exc
+            given = [b.input for b in message.content if b.type == "tool_use" and b.name == _GIVE]
+            for found in (*given, _json_in("".join(b.text for b in message.content if b.type == "text"))):
+                try:
+                    jsonschema.validate(found, schema)
+                    return found, bool(given)
+                except jsonschema.ValidationError:
+                    continue
+        raise BrainError("Your model's answer didn't have the expected shape, three times. Querion needs a model that is good at calling tools.")
+
+    async def check(self) -> str:
+        if not self.own:
+            return await super().check()
+        shape = {"type": "object", "properties": {"word": {"type": "string"}}, "required": ["word"]}
+        _, by_tool = await self._think_by_tool("Answer in the given shape.", "Say ready.", shape, "")
+        if not by_tool:
+            raise BrainError(f"{self.settings.model} answers, but it doesn't call tools, and Querion reads your data through them. "
+                             "With vLLM, start it with --enable-auto-tool-choice and the --tool-call-parser of your model.")
+        return f"{self.settings.model} answers and calls tools"
+
+    def explain(self, exc: Exception) -> str:
+        return explain_own(exc, self.settings.model) if self.own else explain(exc)
 
     def extras(self) -> dict[str, Any]:
         """A declined request moves to another Claude model by itself. Cloud providers don't offer that."""
@@ -104,7 +152,7 @@ class ApiTalk(Talk):
         self.brain, self.model, self.effort, self.live = brain, model, effort, live
         self.tools = {t.name: t for t in tools}
         self.system = [{"type": "text", "text": part} for part in system if part]
-        for part in self.system[-2:]:
+        for part in [] if brain.own else self.system[-2:]:
             part["cache_control"] = {"type": "ephemeral"}
         early = {"eager_input_streaming": True} if brain.first_party else {}
         self.offered = [{"name": t.name, "description": t.about, "input_schema": t.parameters, **early} for t in tools]
@@ -142,7 +190,7 @@ class ApiTalk(Talk):
         spent, said, asks = Spent(), "", []
         while True:
             message, text, answered = await self._round(on_text)
-            this = cost(self.model, message.usage)
+            this = cost(self.model, message.usage, free=self.brain.own)
             spent.add(this)
             spent.steps += 1
             size = this.read + this.written
@@ -155,7 +203,8 @@ class ApiTalk(Talk):
                 continue
             if answered:
                 said = f"{said}\n\n{answered}".strip()
-            if message.stop_reason != "tool_use":
+            stopped = "tool_use" if self.brain.own and calls and message.stop_reason in (None, "end_turn", "stop_sequence") else message.stop_reason
+            if stopped != "tool_use":           # some servers call it the end of the turn when the model has asked for a tool
                 self._drop_early()
                 if text.strip() and not said:
                     said = text.strip()
@@ -213,8 +262,9 @@ class ApiTalk(Talk):
             self._drop_early()
             try:
                 async with self.brain.client.beta.messages.stream(
-                    model=self.model, max_tokens=_MAX_TOKENS, system=self.system, tools=self.offered, messages=self.messages,
-                    output_config={"effort": self.effort}, **({"cache_control": {"type": "ephemeral"}} if self.brain.first_party else {}),
+                    model=self.model, max_tokens=self.brain.most, system=self.system, tools=self.offered, messages=self.messages,
+                    **({} if self.brain.own else {"output_config": {"effort": self.effort}}),
+                    **({"cache_control": {"type": "ephemeral"}} if self.brain.first_party else {}),
                     **self.brain.extras(),
                 ) as stream:
                     async for event in stream:
@@ -238,10 +288,10 @@ class ApiTalk(Talk):
                                 await on_text(new)
                     return await stream.get_final_message(), text, answered.strip()
             except anthropic.APIStatusError as exc:
-                raise BrainError(explain(exc)) from exc         # the client has already tried again where that helps
+                raise BrainError(self.brain.explain(exc)) from exc         # the client has already tried again where that helps
             except (anthropic.APIConnectionError, ValueError) as exc:
                 if answered or (text and not self.live) or attempt == 2:
-                    raise BrainError(explain(exc)) from exc
+                    raise BrainError(self.brain.explain(exc)) from exc
                 await asyncio.sleep(0.5 * 2**attempt)
         raise AssertionError("not reached")
 
@@ -265,10 +315,11 @@ def _result(call: str, result: Result) -> dict[str, Any]:
     return {"type": "tool_result", "tool_use_id": call, "content": result.text or "(empty)", **({"is_error": True} if result.error else {})}
 
 
-def cost(model: str, usage: Any) -> Spent:
-    new, out = usage.input_tokens, usage.output_tokens
-    read, write = usage.cache_read_input_tokens or 0, usage.cache_creation_input_tokens or 0
-    price = PRICES.get(model) or PRICES["claude-opus-5-6"]
+def cost(model: str, usage: Any, *, free: bool = False) -> Spent:
+    """`free` is a model of your own: it costs electricity, and nobody sends a bill for the tokens."""
+    new, out = usage.input_tokens or 0, usage.output_tokens or 0
+    read, write = getattr(usage, "cache_read_input_tokens", 0) or 0, getattr(usage, "cache_creation_input_tokens", 0) or 0
+    price = (0.0, 0.0, 0.0, 0.0) if free else PRICES.get(model) or PRICES["claude-opus-5-6"]
     dollars = (new * price[0] + out * price[1] + read * price[2] + write * price[3]) / 1e6
     return Spent(dollars, 0, new + read + write, read, out)
 
@@ -293,6 +344,42 @@ def explain(exc: Exception) -> str:
     if isinstance(exc, anthropic.APIConnectionError):
         return "Claude can't be reached. Check the internet connection."
     return "Claude's reply broke off. Try again."
+
+
+def explain_own(exc: Exception, model: str) -> str:
+    """The same for a server of the company's own. Nothing here is Claude's doing, so nothing here says so."""
+    if isinstance(exc, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
+        return "Your model server didn't accept the key. It stands under brain.settings.api_key."
+    if isinstance(exc, anthropic.NotFoundError):
+        return f"Your model server has no model called {model}, or it is too old to speak the Messages API (/v1/messages)."
+    if isinstance(exc, anthropic.APIStatusError):
+        if exc.status_code >= 500 or exc.status_code == 429:
+            return "Your model server is busy or has a problem. Look at its log."
+        return f"Your model server refused the request ({exc.status_code}): {str(getattr(exc, 'message', ''))[:200]}"
+    if isinstance(exc, anthropic.APIConnectionError):
+        return "Your model server can't be reached. Check brain.settings.base_url, and that the server runs."
+    return "Your model's reply broke off. Try again."
+
+
+def _own_client(model: str, options: dict[str, Any]) -> Any:
+    """Only ever the address in the settings: no redirect leads the data elsewhere, and no Claude key of this computer goes there."""
+    address = str(options.pop("base_url", "") or "").strip().rstrip("/").removesuffix("/v1")
+    if not address.startswith(("http://", "https://")):
+        raise BrainError("Your own model needs its address under brain.settings.base_url, for example http://10.0.0.5:8000")
+    if not model or model.startswith("claude-"):
+        raise BrainError("Write the name under which your server offers the model into brain.model.")
+    key = str(options.pop("api_key", "") or "none")
+    options.setdefault("http_client", anthropic.DefaultAsyncHttpxClient(follow_redirects=False))
+    return anthropic.AsyncAnthropic(base_url=address, api_key=key, **options)
+
+
+def _json_in(text: str) -> Any:
+    """The JSON object in a text, also between code fences or after some thinking aloud."""
+    start, end = text.find("{"), text.rfind("}")
+    try:
+        return json.loads(text[start:end + 1]) if 0 <= start < end else None
+    except ValueError:
+        return None
 
 
 def _closed(schema: dict[str, Any]) -> dict[str, Any]:

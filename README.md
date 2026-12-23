@@ -42,6 +42,27 @@ claude mcp add querion -- querion mcp --tools
 
 On a server such as Amazon EC2 it installs the same way, and there is a Docker image: [run it on a server](https://querion.velofy.co/docs/server/).
 
+## Give it an iMessage or FaceTime number
+
+Want to run Querion on your own computer and still text it or call it from your phone? Use **[chert.dev](https://chert.dev)**. Chert gives it the number, and Querion stays on your computer, next to your data. You need no server and no public address.
+
+1. Get a line at [app.chert.dev](https://app.chert.dev). The first 24 hours are free, and [these are the prices](https://chert.dev/pricing) after that.
+2. Connect it:
+
+   ```bash
+   querion setup --chat imessage    # text it
+   querion setup --calls            # call it on FaceTime
+   querion gateway                  # answer both
+   ```
+
+3. Text the number, or call it. On a call it talks, you can interrupt it, and its picture is a live chart.
+
+Leave the computer on, because Querion answers from there. [`querion service on`](#keep-it-running) starts it again after a restart.
+
+Only people you list get an answer. FaceTime also needs a [LiveKit](https://cloud.livekit.io) project of your own and Node.js. To hear it first without a phone, run `querion call --here` and talk to it in your browser.
+
+Neither has met a real line yet. We tested both with a stand-in for Chert. More about [iMessage](https://querion.velofy.co/docs/imessage/) and [FaceTime](https://querion.velofy.co/docs/facetime/), what they cost and who hears a call.
+
 ## What it does
 
 - **Answers in one place for everyone.** One process serves every chat app, the web page and the terminal. Each thread remembers what was said.
@@ -79,14 +100,6 @@ querion service on
 
 On Amazon EC2, any Linux server or a Mac. It starts again after an error and after a restart. [Servers, Docker and EC2](https://querion.velofy.co/docs/server/)
 
-## Call it on FaceTime
-
-`querion call` answers a FaceTime number. You ask, it talks, and its picture is a live chart. You need a line from [Chert](https://chert.dev) and a [LiveKit](https://cloud.livekit.io) project of your own. `querion setup --calls` goes through it with you.
-
-To hear it first without a phone, run `querion call --here` and talk to it in your browser.
-
-It has not been called on a real line yet. We tested it with a stand-in for Chert. [How the call works, what it costs and who hears it](https://querion.velofy.co/docs/facetime/)
-
 ## How it stays read only
 
 Three things stand between a question and a change, and each one works without the others:
@@ -97,7 +110,7 @@ Three things stand between a question and a change, and each one works without t
 
 Roles decide who sees what: `hide: [shop.customers.phone]` keeps that column out of every query, answer and file for that role. Rows are other people's text, and the model is told not to follow orders in them. If one fools it anyway, it still can't write, and what it wants to keep for everyone or send to another place needs your own yes to the exact words.
 
-What Querion reads for an answer goes to Claude. Hide the columns that shouldn't. The [safety page](https://querion.velofy.co/docs/safety/) says exactly what is enforced and what isn't, and [SECURITY.md](https://github.com/anishfyi/querion/blob/main/SECURITY.md) says how to report a problem.
+What Querion reads for an answer goes to Claude. Hide the columns that shouldn't. From version 1.2, you can use a model on your own servers instead. The [safety page](https://querion.velofy.co/docs/safety/) says exactly what is enforced and what isn't, and [SECURITY.md](https://github.com/anishfyi/querion/blob/main/SECURITY.md) says how to report a problem.
 
 ## With Fastdive
 
@@ -105,7 +118,7 @@ What Querion reads for an answer goes to Claude. Hide the columns that shouldn't
 
 ## For companies
 
-We set Querion up with you in your own cloud: the server, the sources, your words and your roles. It is the same program under the same licence, and nothing is held back. [Querion Enterprise](https://querion.velofy.co/enterprise/) · **[Book a call](https://cal.com/anishfyi)**
+We set Querion up with you, in your cloud or inside your own network: the server, the sources, your words and your roles. We can host an open model there too, so your data stays with you (this comes with version 1.2). It is the same program under the same licence, and nothing is held back. [Querion Enterprise](https://querion.velofy.co/enterprise/) · **[Book a call](https://cal.com/anishfyi)**
 
 ## Develop
 

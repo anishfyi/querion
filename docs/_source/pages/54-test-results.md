@@ -33,6 +33,10 @@ Version 0.1 missed all three questions that ask why, and a follow-up, because it
 
 Some of our connectors have met the real service. Others have met only a stand-in, which is a small program that behaves as the service's documentation says. That finds many mistakes, but not all. If you use one of those and something is off, [tell us]({{github}}/issues).
 
+### A model on your own servers
+
+This option comes with version 1.2. We tested it with a stand-in on the same computer that speaks the Messages API as the documentation of vLLM, Ollama and llama.cpp describes it. A whole question on the made-up company went through, and every connection that Querion's program opened stayed on that computer. It hasn't met a real open model yet, so we have no score for one.
+
 ### Sources
 
 {{proof_sources}}

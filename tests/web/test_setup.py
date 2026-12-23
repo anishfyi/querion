@@ -141,7 +141,7 @@ def test_the_wizard_from_start_to_end(home, standin):
     """A wrong key first, then the right one, a file as the source, and the settings that come out."""
     t = terminal(home, standin(claude).url)
     company_answers(t)
-    t.answer("How may it reach Claude", "1")
+    t.answer("What should do the thinking", "1")
     t.answer("Claude API key", WRONG)
     assert "didn't accept the key" in t.answer("What now?", "1")
     t.answer("Claude API key", GOOD)
@@ -176,7 +176,7 @@ def test_the_currency_and_year_follow_the_time_zone_that_was_given(home, standin
     os.environ["TZ"] = "Etc/UTC"
     t = terminal(home, standin(claude).url)
     company_answers(t, "Asia/Kolkata")
-    t.wait("How may it reach Claude")
+    t.wait("What should do the thinking")
     assert t.stop() == 130
     config = Config.load(home / ".querion" / "querion.yaml")
     assert (config.currency, config.year_starts, config.outputs) == ("INR", 4, {"numbers": "indian"})
@@ -185,14 +185,14 @@ def test_the_currency_and_year_follow_the_time_zone_that_was_given(home, standin
 def test_stopping_halfway_keeps_what_is_done(home, standin):
     t = terminal(home, standin(claude).url)
     company_answers(t)
-    t.wait("How may it reach Claude")
+    t.wait("What should do the thinking")
     t.wait("> ")
     assert t.stop() == 130
     assert "is kept" in t.text and "Traceback" not in t.text
     assert Config.load(home / ".querion" / "querion.yaml").company == "Meridian Home"
 
     again = terminal(home, standin(claude).url)
-    asked = again.answer("How may it reach Claude", "1")
+    asked = again.answer("What should do the thinking", "1")
     assert "about Meridian Home is kept" in " ".join(asked.split()) and "called?" not in asked
     again.answer("Claude API key", GOOD)
     again.wait("Where is your data?")
@@ -491,7 +491,7 @@ def test_querion_in_your_own_claude_code(home, standin):
     (home / "bin" / "claude").chmod(0o755)
     os.environ["PATH"] = f"{home / 'bin'}:{os.environ['PATH']}"
     main(["--no-input", "--no-learn", "--company", "Acme"], talk=Script())
-    talk = Script("5", "y", "y")
+    talk = Script("6", "y", "y")
     assert main(["--brain"], talk=talk) == 0, talk.text
     assert "Chat apps, schedules and the web page need one of the other ways" in talk.flat
     given = (home / "claude-args").read_text().splitlines()
