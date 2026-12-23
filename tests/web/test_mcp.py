@@ -157,7 +157,10 @@ async def test_another_user_gets_no_answer(tmp_path, monkeypatch):
     async with mcp_server.listen(app) as path:
         reader, writer = await asyncio.open_unix_connection(path)
         writer.write(b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n')
-        assert await reader.read() == b""
+        try:
+            assert await reader.read() == b""
+        except ConnectionResetError:            # Linux says it this way when the question was never read
+            pass
         writer.close()
     assert not app.asked
 

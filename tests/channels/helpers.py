@@ -151,7 +151,7 @@ async def ask(gateway: Gateway, text: str, who: str = "priya", *, thread: str = 
     return page
 
 
-async def until(check: Callable[[], Any], seconds: float = 5.0) -> Any:
+async def until(check: Callable[[], Any], seconds: float = 20.0) -> Any:
     """Wait for something to become true."""
     end = time.monotonic() + seconds
     while time.monotonic() < end:

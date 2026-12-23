@@ -14,7 +14,7 @@ _CODES = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b[=>]|\r")
 
 class Terminal:
     def __init__(self, words: list[str], env: dict[str, str], cwd: str, *, columns: int = 100) -> None:
-        self.raw, self.seen = "", 0
+        self.raw, self.seen, self.status = "", 0, None
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             signal.signal(signal.SIGINT, signal.default_int_handler)    # ignored when the tests run in the background
@@ -55,7 +55,10 @@ class Terminal:
         return shown
 
     def _over(self) -> bool:
-        return os.waitid(os.P_PID, self.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+        if self.status is None:                 # os.waitid would look without taking, but macOS has it only from Python 3.13
+            pid, status = os.waitpid(self.pid, os.WNOHANG)
+            self.status = status if pid else None
+        return self.status is not None
 
     def end(self, seconds: float = 30) -> int:
         """Read to the end and return the exit code."""
@@ -66,5 +69,6 @@ class Terminal:
             pass
         if not self._over():
             os.kill(self.pid, signal.SIGKILL)
+            self.status = os.waitpid(self.pid, 0)[1]
         os.close(self.fd)
-        return os.waitstatus_to_exitcode(os.waitpid(self.pid, 0)[1])
+        return os.waitstatus_to_exitcode(self.status)

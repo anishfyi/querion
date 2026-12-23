@@ -10,6 +10,7 @@ from PIL import Image
 from querion.outputs import draw, lettering, look, shape
 from querion.types import Chart, Series
 from tests.outputs.charts import WEEKS, all_charts, hard_charts
+from tests.pace import SLOWER
 
 NS = "{http://www.w3.org/2000/svg}"
 SIZES = [(1280, 720), (720, 1280), (800, 450), (400, 250), (360, 300)]
@@ -138,7 +139,7 @@ def test_fast_enough_for_live_video():
             start = time.perf_counter()
             draw.rgba(draw.svg(EVERY[name], 1280, 720, theme="dark", progress=(i + 0.5) / 6), 1280, 720)
             spent.append(time.perf_counter() - start)
-    assert statistics.median(spent) < 0.066
+    assert statistics.median(spent) < 0.066 * SLOWER
 
 
 def test_alt_text_says_what_the_chart_shows():

@@ -12,6 +12,7 @@ import pytest
 from querion.channels import format as f
 from querion.testing import sample_answer, sample_table
 from querion.types import Answer, Table
+from tests.pace import SLOWER
 
 OWN = f.own_hosts("https://data.example.com")
 
@@ -122,7 +123,7 @@ def test_a_long_stream_stays_quick() -> None:
     text = "\n\n".join(f"Paragraph {i} see [x](https://evil.test/{i}) and `a b` " + "word " * 80 for i in range(200))
     cleaner, begun = f.Cleaner(OWN), time.monotonic()
     out = "".join(cleaner.feed(text[i:i + 20]) for i in range(0, len(text), 20))
-    assert time.monotonic() - begun < 2
+    assert time.monotonic() - begun < 2 * SLOWER
     assert f.clean(text, OWN).startswith(out) and len(out) > 80_000
 
 

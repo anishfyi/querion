@@ -28,7 +28,8 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --all-extras --group dev
       - run: uv run ruff check querion tests evals
-      - run: uv run pytest
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run pytest -n auto
   databases:
     runs-on: ubuntu-latest
     timeout-minutes: 30
