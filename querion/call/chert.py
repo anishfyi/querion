@@ -215,7 +215,7 @@ class Connector:
         assert child.stdout and child.stderr
         reading = [asyncio.create_task(self._read(child.stdout)), asyncio.create_task(self._read(child.stderr))]
         try:
-            await child.wait()
+            await _over(child)
             await asyncio.wait(reading, timeout=2)
         finally:
             await self._end(child)
@@ -285,7 +285,7 @@ class Connector:
             _signal(child.pid, how)
             with contextlib.suppress(TimeoutError):
                 async with asyncio.timeout(patience):
-                    await child.wait()
+                    await _over(child)
                     while _lives(child.pid):            # noqa: ASYNC110  # npx can end before the program that it started
                         await asyncio.sleep(0.05)
 
@@ -310,6 +310,17 @@ class Connector:
             if not await asyncio.to_thread(_parent, pid, self.agent):
                 return
             await asyncio.sleep(0.2)
+
+
+async def _over(child: asyncio.subprocess.Process) -> None:
+    """Until the program itself has ended. In Python 3.11 and 3.12 its wait() goes on while something that it started, and
+    left behind, still holds its output. That is just what npx does when it is ended alone."""
+    waiting = asyncio.ensure_future(child.wait())
+    try:
+        while child.returncode is None:
+            await asyncio.wait({waiting}, timeout=0.5)
+    finally:
+        waiting.cancel()
 
 
 def _signal(pid: int, how: signal.Signals) -> None:
