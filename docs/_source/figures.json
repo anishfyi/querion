@@ -1,0 +1,126 @@
+{
+ "weeks": [
+  [
+   "26 Oct",
+   2961741
+  ],
+  [
+   "2 Nov",
+   3150980
+  ],
+  [
+   "9 Nov",
+   1105396
+  ],
+  [
+   "16 Nov",
+   1514945
+  ],
+  [
+   "23 Nov",
+   1732653
+  ],
+  [
+   "30 Nov",
+   1752566
+  ],
+  [
+   "7 Dec",
+   1692035
+  ],
+  [
+   "14 Dec",
+   1619882
+  ]
+ ],
+ "weeks_total": "₹15,530,198",
+ "last_week": "₹1,619,882",
+ "last_week_raw": 1619882,
+ "week_before": "₹1,692,035",
+ "last_change": 4.3,
+ "last_orders": "598",
+ "last_average": "₹2,709",
+ "stores_last": "₹916,850",
+ "stores_change": 1.5,
+ "online_last": "₹703,032",
+ "online_change": 7.7,
+ "with_tax": "₹1,704,984",
+ "tax_gap": "₹85,102",
+ "low_week": "₹520,115",
+ "low_after": "₹835,542",
+ "low_drop": 38,
+ "low_gap": "₹315,427",
+ "low_total": "₹1,514,945",
+ "upi_tried": 71,
+ "upi_failed": 69,
+ "upi_share": 97,
+ "upi_usual": 5.5,
+ "lost_orders": 50,
+ "lost_sales": "₹139,549",
+ "lost_share": 44,
+ "visits_low": "10,244",
+ "visits_drop": 13,
+ "stock_out": 0,
+ "price_changes": 0,
+ "stores_low": "₹994,830",
+ "stores_more": 11,
+ "best": [
+  [
+   "Chanderi silk saree",
+   1635239
+  ],
+  [
+   "Indigo block print bedsheet",
+   1357209
+  ],
+  [
+   "Tussar silk saree",
+   1187501
+  ],
+  [
+   "Maheshwari cotton saree",
+   1074851
+  ],
+  [
+   "Jaipuri razai",
+   925054
+  ]
+ ],
+ "stock": [
+  [
+   "Cafe curtain",
+   7
+  ],
+  [
+   "Silk stole",
+   9
+  ],
+  [
+   "Linen curtain",
+   10
+  ],
+  [
+   "Pashmina blend stole",
+   12
+  ]
+ ],
+ "festival_now": 10227090,
+ "festival_then": 8186324,
+ "festival": "₹10,227,090",
+ "festival_before": "₹8,186,324",
+ "festival_change": 24.9,
+ "late": [
+  [
+   "Swiftline",
+   45.8
+  ],
+  [
+   "Rapid Dak",
+   7.4
+  ],
+  [
+   "Northway",
+   6.8
+  ]
+ ]
+}

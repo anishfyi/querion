@@ -1,0 +1,49 @@
+# Paste this at https://api.slack.com/apps > Create new app > From a manifest.
+_metadata:
+  major_version: 1
+display_information:
+  name: Querion
+  description: Ask your company's data in plain words
+  background_color: "#0d0c0a"
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Querion
+    always_online: true
+  agent_view:
+    agent_description: Querion answers questions about your company's data. It writes the queries, checks the numbers, and replies with charts, tables and files.
+    suggested_prompts:
+      - title: How was last week?
+        message: How was last week?
+      - title: What changed since last month?
+        message: What changed since last month, and why?
+      - title: Which numbers do you know?
+        message: metrics
+oauth_config:
+  scopes:
+    bot:
+      - assistant:write
+      - app_mentions:read
+      - chat:write
+      - im:history
+      - im:write
+      - files:read
+      - files:write
+      - users:read
+      - channels:read
+      - groups:read
+      - mpim:read
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.im
+      - app_mention
+      - agent_session_stopped
+  interactivity:
+    is_enabled: true
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

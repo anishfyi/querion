@@ -1,0 +1,41 @@
+# Querion as a service on Linux. It starts with the server and comes back after a fault.
+#
+#   sudo useradd --system --create-home --home-dir /var/lib/querion querion
+#   sudo -u querion -H sh -c 'curl -fsSL https://querion.velofy.co/install.sh | sh'
+#   sudo -u querion -H /var/lib/querion/.local/bin/querion setup
+#   sudo cp querion.service /etc/systemd/system/ && sudo systemctl enable --now querion
+#
+# Its log: journalctl -u querion
+
+[Unit]
+Description=Querion, the data analyst you can message
+Documentation=https://querion.velofy.co/docs/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=querion
+Environment=HOME=/var/lib/querion
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/var/lib/querion
+ExecStart=/var/lib/querion/.local/bin/querion gateway
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+# It needs its own folder and the network, and nothing else of the server.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/querion
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

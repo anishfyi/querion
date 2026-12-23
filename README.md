@@ -1,107 +1,96 @@
 <p align="center">
-  <a href="https://velofy.co/querion/"><picture>
+  <a href="https://querion.velofy.co/"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anishfyi/querion/main/assets/tile-dark.svg">
     <img alt="Querion" src="https://raw.githubusercontent.com/anishfyi/querion/main/assets/tile-light.svg" width="360">
   </picture></a>
 </p>
 
-# Querion
+Querion is an open source data analyst for your company. Message it a question in Slack, Telegram, WhatsApp, Teams, Discord or iMessage, or ask on its web page. It writes the queries, reads your databases and business apps, checks its numbers, and answers with the figure, the chart and the working. Ask for slides, a spreadsheet, a dashboard or a Power BI project, and it makes the file.
 
-A strictly read-only, natural-language data analyst. Point it at a Postgres database and read-only APIs, then ask questions in plain English. It runs on your locally authenticated Claude Code CLI, so there is no API key to manage.
+It only reads. It can't change your data.
 
-**Website: https://querion.velofy.co/** &nbsp; **Documentation: https://velofy.co/querion/**
+**[Website](https://querion.velofy.co/) · [Documentation](https://querion.velofy.co/docs/) · [Test results](https://querion.velofy.co/docs/test-results/)**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)
-
-Querion answers like a senior data analyst: the number, the insight, the exact query behind it, and a chart when one helps. It is built to only read.
-
-```text
-"new vs returning customers this month, with a chart"
-   -> Querion plans read-only steps
-   -> runs SELECTs on Postgres and GETs on your APIs
-   -> replies with the number, a table, a chart, and the SQL it used
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anishfyi/querion/main/assets/answer-dark.png">
+    <img alt="Querion compares the stores of a made-up company, with a table and a chart" src="https://raw.githubusercontent.com/anishfyi/querion/main/assets/answer-light.png" width="860">
+  </picture>
+</p>
 
 ## Install
 
-Requirements: Python 3.9+, a Postgres database, and the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) installed and logged in on the host (run `claude` once).
+On macOS or Linux:
 
 ```bash
-git clone https://github.com/anishfyi/querion.git
-cd querion
-pip install -e ".[all]"      # core + web UI + charts + .env loading
+curl -fsSL https://querion.velofy.co/install.sh | sh
 ```
 
-## Minimal example
+Then:
 
 ```bash
-cp querion.example.yaml querion.yaml
-cp .env.example .env         # set QUERION_DATABASE_DSN to a READ-ONLY role
-querion check                # validates config, database, and the claude CLI
-querion ask "how many orders were placed in the last 7 days?"
-querion serve                # web UI at http://127.0.0.1:8000
+querion demo        # ask a made-up company first
+querion setup       # connect your own data and apps
+querion gateway     # run the chat apps, the web page and the schedules
 ```
 
-A minimal `querion.yaml`:
+You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry. Querion can't run on a Claude plan, because Anthropic doesn't allow that for products like this one. If you have a plan, you can give Querion's tools to your own Claude Code instead:
 
-```yaml
-company: "Acme Inc"
-model: opus
-database:
-  dsn: ${QUERION_DATABASE_DSN}     # a READ-ONLY Postgres role
-sources: []                         # add platforms here later
-limits:
-  daily_per_user: 50
+```bash
+claude mcp add querion -- querion mcp --tools
 ```
 
-## Features
+On a server, use Docker: [run it on a server](https://querion.velofy.co/docs/server/).
 
-- **Read-only checks.** SQL must be a single SELECT or WITH statement, HTTP is GET only with an optional per-source allowlist, and explicit write statements in a question are refused. Details and limits are in the [safety model](https://velofy.co/querion/safety-model/).
-- **Multi-source.** Joins history in Postgres with live data from your APIs in one answer.
-- **Transparent.** Every answer shows the SQL that produced it.
-- **No API key.** Uses the Claude Code CLI you already have. Opus is recommended.
-- **Web UI and JSON API.** `querion serve` starts a FastAPI app. It has no built-in login, so put it behind your own authentication.
-- **Optional semantic layer.** Reads a layer maintained by [Trove](https://github.com/anishfyi/trove) when `trove.enabled` is true.
+## What it does
 
-## Add an API source
+- **Answers in one place for everyone.** One process serves every chat app, the web page and the terminal. Each thread remembers what was said.
+- **Shows its working.** Every figure in an answer is compared with the results it read. If one doesn't match, the answer goes back before you rely on it. The queries are one tap away.
+- **Splits big questions.** "Why did sales fall?" goes to several helpers at the same time. Each checks one idea, and the findings have to add up.
+- **Learns your words.** Say once that revenue means without tax. It shows you the words it would keep, an owner says yes, and every later answer uses them. It is all in one file, `meaning.yaml`, which you can edit.
+- **Makes the file.** PowerPoint and Excel with real, editable charts, a web dashboard, or a Power BI project with your metrics as measures.
+- **Reports by itself.** "Every Monday at 9, send last week's revenue to #sales." "Tell me when refunds go above normal."
 
-Adding a platform is configuration, not code. Put the secret in `.env`, describe the read endpoints in a markdown file (see [docs/sources/example.md](docs/sources/example.md)), and add a block:
+## What it connects to
 
-```yaml
-sources:
-  - name: stripe
-    base_url: https://api.stripe.com
-    auth_header: "Authorization: Bearer ${STRIPE_KEY}"
-    safe_get:                     # only these read paths are allowed
-      - ^/v1/charges
-      - ^/v1/customers
-    docs: docs/sources/stripe.md
+| | |
+|---|---|
+| Databases | Postgres, MySQL, SQL Server, SQLite, DuckDB, ClickHouse, Snowflake, BigQuery, Databricks, Redshift |
+| Business apps | Google Sheets, Google Analytics, Stripe, Shopify, Razorpay, HubSpot |
+| Anything else | Excel, CSV and Parquet files, any JSON API, any MCP server |
+| Where you ask | Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage through [Chert](https://chert.dev), the web page, the terminal |
+| Other agents | Claude Code and any other agent that speaks MCP, with `querion mcp` |
+
+Not all of these have met the real service yet. Some have only been tested against a stand-in built from its documentation. `querion check` says which, and so does the [test page](https://querion.velofy.co/docs/test-results/).
+
+FaceTime calls are being built and are not in this release.
+
+## How it stays read only
+
+Three things stand between a question and a change, and each one works without the others:
+
+1. Querion parses every query. Only a single `SELECT` over tables this person may see gets through. It regenerates the query from what it parsed, so nothing hides in a comment.
+2. The database session is read only, wherever the database has such a thing.
+3. You give it a login that can only read. `querion check` tells you when a login could write.
+
+Roles decide who sees what: `hide: [shop.customers.phone]` keeps that column out of every query, answer and file for that role. Rows are other people's text, and the model is told not to follow orders in them. If one fools it anyway, it still can't write, and what it wants to keep for everyone or send to another place needs your own yes to the exact words.
+
+What Querion reads for an answer goes to Claude. Hide the columns that shouldn't. The [safety page](https://querion.velofy.co/docs/safety/) says exactly what is enforced and what isn't, and [SECURITY.md](SECURITY.md) says how to report a problem.
+
+## With Fastdive
+
+[Fastdive](https://fastdive.velofy.co/) is our voice companion for the Mac. Querion finds the number, Fastdive puts it where you are working. `querion setup` asks whether you want it too. Fastdive's side of this comes with its next release.
+
+## Develop
+
+```bash
+git clone https://github.com/anishfyi/querion && cd querion
+uv sync --extra all
+uv run pytest -n auto                       # quick tests, no keys needed
+uv run pytest -m docker                     # real databases in Docker
+uv run python -m evals.run --dollars 5 --sample 34      # test questions, with your key
 ```
 
-A GET is not always read-only, so set `safe_get` for any API that is not strictly RESTful. See [Connecting data sources](https://velofy.co/querion/data-sources/).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the parts and how to add a source or a chat app.
 
-## Read-only by design, with limits
-
-The strongest guarantee is a read-only Postgres role and read-only API tokens. Querion adds application checks on top: SQL validation, a read-only database session with a statement timeout, GET-only HTTP, and a write-request firewall. The firewall deterministically catches pasted SQL write statements and GraphQL mutations. Plain-English write requests rely on the model following its instructions, with the other layers as the backstop. Read [the safety model](https://velofy.co/querion/safety-model/) for exactly what is enforced.
-
-## Documentation
-
-- [Overview](https://velofy.co/querion/)
-- [Installation](https://velofy.co/querion/installation/)
-- [Quickstart](https://velofy.co/querion/quickstart/)
-- [Configuration reference](https://velofy.co/querion/configuration/)
-- [Connecting data sources](https://velofy.co/querion/data-sources/)
-- [Safety model](https://velofy.co/querion/safety-model/)
-- [Architecture](https://velofy.co/querion/architecture/)
-- [Usage examples](https://velofy.co/querion/examples/)
-- [CLI and web API](https://velofy.co/querion/cli-and-api/)
-- [Project status](https://velofy.co/querion/status/)
-
-## Contributing
-
-Issues and pull requests are welcome on GitHub. Open an issue first for larger changes.
-
-## License
-
-MIT. See [LICENSE](LICENSE). Companion project: [Trove](https://github.com/anishfyi/trove).
+MIT licence. Made by [Velofy](https://velofy.co).

@@ -1,6 +1,6 @@
-# Configuration
+# Settings
 
-The Querion documentation moved to https://velofy.co/querion/.
+This page moved to the site:
 
-- Configuration reference: https://velofy.co/querion/configuration/
-- Connecting data sources, including the read-only Postgres role: https://velofy.co/querion/data-sources/
+- [Settings](https://querion.velofy.co/docs/settings/)
+- [Data sources](https://querion.velofy.co/docs/sources/)

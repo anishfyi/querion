@@ -1,0 +1,37 @@
+# Example Textiles: an invented company to try Querion on. Nothing here is real.
+# The data was made by `querion demo` and ends today at 9:00, India time.
+
+company: Example Textiles
+about: |
+  An Indian shop for sarees, kurtas, shirts, bed linen, quilts and cloth. It sells online
+  (website, app, WhatsApp) all over India, and in its own stores in Jaipur, Delhi, Mumbai,
+  Bengaluru, Lucknow, Nagpur, Kolkata and Pune. The busy weeks are the ones before Diwali.
+  There are end of season sales in January and July.
+currency: "₹"
+timezone: Asia/Kolkata
+week_starts: monday
+year_starts: 4                  # the financial year begins in April
+
+sources:
+  - name: shop
+    kind: duckdb
+    path: shop.duckdb
+    about: |
+      The shop's own database: customers, orders, products, payments, refunds, returns,
+      parcels, stock, website visits and support tickets. It is loaded every morning at 9:00.
+      Columns that end in _at hold a time in UTC. Columns that end in _on, and `day`, hold a
+      date in India.
+  - name: office
+    kind: sqlite
+    path: office.sqlite
+    about: |
+      What the office keeps in its own file: marketing spend by day, monthly sales targets for
+      each store and for online, and the staff list. `place` is the city of the store, or Online.
+
+# Add a channel or invite people when you want to. `querion setup` does it for you.
+# people:
+#   roles:
+#     store:
+#       hide: [office.staff.monthly_salary, shop.customers.phone, shop.customers.email]
+#   members:
+#     - {name: Asha, role: owner, telegram: "123456789"}

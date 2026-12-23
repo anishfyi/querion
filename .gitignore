@@ -1,6 +1,6 @@
 # Secrets and local config
 .env
-querion.yaml
+/querion.yaml
 .querion_usage.json
 
 # Trove semantic layer (generated locally)
@@ -19,3 +19,7 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Querion's own state
+.querion/
+evals/runs/

@@ -1,0 +1,14 @@
+{
+  "note": "PLACEHOLDER. While ready is false, the site shows no results at all. Put real, measured results here and set ready to true.",
+  "ready": false,
+  "date": "",
+  "version": "",
+  "about": "",
+  "figures": [
+    {"value": "", "label": ""}
+  ],
+  "table": {
+    "columns": ["Set of questions", "Asked", "Right", "Median time", "Cost for each answer"],
+    "rows": []
+  }
+}
