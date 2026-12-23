@@ -161,6 +161,8 @@ class Config:
         )
         config.roles.setdefault("owner", Role("owner", manage=True))
         for member in config.members:
+            if member.role == "member":                 # needs no line in the settings: it sees everything and manages nothing
+                config.roles.setdefault("member", Role("member"))
             if member.role not in config.roles:
                 raise ConfigError(f"{member.name} has the role '{member.role}', which isn't described under people.roles.")
         config.missing = sorted(set(missing))

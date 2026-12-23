@@ -576,7 +576,7 @@ web: {{port: {taken.server_port}}}
     assert "NO_SUCH_TOKEN" in found["Settings"].words
     assert found["Keys"].fix.startswith("chmod 600")
     assert found["shop"].state == "ok" and found["gone"].state == "bad"
-    assert found["Telegram"].fix == "querion setup --chat telegram" and "public address" in found["WhatsApp"].words
+    assert found["Telegram"].words == "It waits for NO_SUCH_TOKEN." and found["Telegram"].fix == "querion setup --keys" and "public address" in found["WhatsApp"].words
     assert found["What thinks"].state == "bad", "chat apps can't work without a key"
     assert "Another program" in found["Web page"].words
     assert all(f.fix for f in found.values() if f.state in ("bad", "warn"))

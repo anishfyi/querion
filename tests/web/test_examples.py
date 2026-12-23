@@ -59,4 +59,15 @@ def test_the_guide_names_only_commands_and_keys_that_exist():
     keys = {field.env for chat in CHATS.values() for field in chat.fields if field.env}
     named = set(re.findall(r"\$\{(\w+)\}", GUIDE)) - {"SHOP_DATABASE_URL", "WHATSAPP_VERIFY_TOKEN"}
     assert named <= keys, named - keys
+
+
+def test_the_example_in_the_guide_starts(tmp_path):
+    from querion.channels.people import check_roles
+
+    config = Config.from_dict(yaml.safe_load(next(b for b in re.findall(r"```yaml\n(.*?)```", GUIDE, re.S) if b.startswith("company:"))), path=tmp_path / "q.yaml")
+    check_roles(config)
+    assert not config.roles["member"].manage and config.members[0].ids["slack"].startswith("U")
+
+
+def test_the_guide_has_no_long_dash():
     assert not re.search("[\u2013\u2014]", GUIDE)

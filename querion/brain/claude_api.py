@@ -273,9 +273,12 @@ def cost(model: str, usage: Any) -> Spent:
     return Spent(dollars, 0, new + read + write, read, out)
 
 
+REFUSED = "Claude didn't accept the key. Type it again with: querion setup --keys ANTHROPIC_API_KEY"
+
+
 def explain(exc: Exception) -> str:
     if isinstance(exc, anthropic.AuthenticationError):
-        return "Claude didn't accept the key. Check ANTHROPIC_API_KEY in the .env file."
+        return REFUSED
     if isinstance(exc, anthropic.PermissionDeniedError):
         return "This Claude account may not use this model. Choose another one under brain.model."
     if isinstance(exc, anthropic.RateLimitError):

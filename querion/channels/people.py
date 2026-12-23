@@ -171,6 +171,23 @@ def asked_on_the_page(config: Config, id: str) -> int:
         return 0
 
 
+def check_roles(config: Config) -> None:
+    """Whether the chat apps name only roles that exist and that may be given to everybody."""
+    for channel, settings in config.channels.items():
+        for role in [*People._group_roles(settings or {}).values(), [str((settings or {}).get("everyone") or "")]]:
+            for name in role:
+                if name == "member":                    # needs no line in the settings: it sees everything and manages nothing
+                    config.roles.setdefault("member", Role("member"))
+                if name and name not in config.roles:
+                    raise ChannelError(f"channels.{channel} uses the role '{name}', which isn't described under people.roles.")
+        open_to = str((settings or {}).get("everyone") or "")
+        if open_to and channel in _OPEN:
+            raise ChannelError(f"channels.{channel}.everyone isn't possible, because anybody can write to Querion there. "
+                               "Approve people with a code.")
+        if open_to and config.roles[open_to].manage:
+            raise ChannelError(f"channels.{channel}.everyone can't be '{open_to}', because that role may approve people.")
+
+
 class People:
     def __init__(self, config: Config, store: Store, clock: Callable[[], float] = time.time) -> None:
         self.config = config
@@ -179,17 +196,7 @@ class People:
         self._told: dict[tuple[str, str], float] = {}
         self._wrong: dict[str, list[float]] = {}
         Tally.of(store).zone = config.timezone
-        for channel, settings in config.channels.items():
-            for role in [*self._group_roles(settings or {}).values(), [str((settings or {}).get("everyone") or "")]]:
-                for name in role:
-                    if name and name not in config.roles:
-                        raise ChannelError(f"channels.{channel} uses the role '{name}', which isn't described under people.roles.")
-            open_to = str((settings or {}).get("everyone") or "")
-            if open_to and channel in _OPEN:
-                raise ChannelError(f"channels.{channel}.everyone isn't possible, because anybody can write to Querion there. "
-                                   "Approve people with a code.")
-            if open_to and config.roles[open_to].manage:
-                raise ChannelError(f"channels.{channel}.everyone can't be '{open_to}', because that role may approve people.")
+        check_roles(config)
 
     # Coming in
 

@@ -416,6 +416,9 @@ def _with_less_power(talk: Talk, kind: str, settings: dict[str, Any]) -> dict[st
     where = f"in the database {database_of(settings)}, " if database_of(settings) else ""
     talk.say(f"Run this {where}as an administrator. It makes the login {_USER}, which can only read:")
     talk.code(text)
+    if "DEFAULT PRIVILEGES" in text:
+        talk.note("Tables that another user of the database makes later need the line with GRANT SELECT once more.")
+        talk.say()
     has_password = password in text
     picked = talk.choose(
         "How do you want to go on?",

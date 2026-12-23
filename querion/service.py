@@ -82,7 +82,7 @@ class Systemd:
             "[Service]",
             f"ExecStart={' '.join(_word(w).replace('$', '$$') for w in command(self.config))}",
             f"WorkingDirectory={_percent(str(folder))}",
-            f"Environment={_word('PATH=' + path(self.config))}", "Environment=PYTHONUNBUFFERED=1",
+            f"Environment={_word('PATH=' + path(self.config))}", "Environment=PYTHONUNBUFFERED=1", "Environment=QUERION_SERVICE=1",
             "Restart=always", "RestartSec=5", "TimeoutStopSec=20", "UMask=0077", "NoNewPrivileges=true", "",
             "[Install]", f"WantedBy={'multi-user' if self.root else 'default'}.target", "",
         ])
@@ -159,7 +159,7 @@ class Launchd:
         return plistlib.dumps({
             "Label": LABEL, "ProgramArguments": command(self.config),
             "WorkingDirectory": str(self.config.path.parent if self.config.path else Path.home()),
-            "EnvironmentVariables": {"PATH": path(self.config), "PYTHONUNBUFFERED": "1"},
+            "EnvironmentVariables": {"PATH": path(self.config), "PYTHONUNBUFFERED": "1", "QUERION_SERVICE": "1"},
             "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 5, "ProcessType": "Interactive", "Umask": 0o077,
             "StandardOutPath": str(self.kept), "StandardErrorPath": str(self.kept),
         }).decode()

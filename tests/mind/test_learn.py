@@ -1,3 +1,4 @@
+import asyncio
 import datetime as dt
 import json
 import sqlite3
@@ -136,7 +137,7 @@ async def test_the_draft_stands_when_the_model_is_down(fresh):
     async def think(system, prompt, schema):
         raise ConnectionError("no")
     found = await learn(fresh, "shop", think=think, now=NOW)
-    assert len(found.metrics) == 7 and "couldn't be reached, so this is the plain draft" in found.text
+    assert len(found.metrics) == 7 and "Claude didn't answer, so this is the plain draft" in found.text
 
 
 async def test_text_in_the_data_cannot_leave_its_place(tmp_path):
@@ -350,3 +351,12 @@ def test_names_of_things():
     for many, one in {"orders": "order", "categories": "category", "boxes": "box", "addresses": "address", "status": "status", "invoices": "invoice",
                       "purchases": "purchase", "branches": "branch", "sales": "sale", "warehouses": "warehouse", "statuses": "status"}.items():
         assert singular(many) == one, many
+
+
+async def test_what_the_owner_has_confirmed_is_not_asked_again(fresh):
+    first = await learn(fresh, "shop", now=NOW)
+    assert any("revenue" in q.lower() for q in first.questions)
+    fresh.meaning.metric("Revenue").confirmed = True
+    await asyncio.to_thread(fresh.meaning.save)
+    again = await learn(fresh, "shop", now=NOW)
+    assert not any("revenue" in q.lower() for q in again.questions)

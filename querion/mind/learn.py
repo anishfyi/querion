@@ -150,7 +150,8 @@ async def learn(app: Any, source_name: str, on_event: OnEvent | None = None, *, 
             done.metrics.append(metric)
             if value:
                 done.values[metric.name] = value
-    done.questions = made.questions
+    settled = meaning.metric("Revenue")
+    done.questions = [q for q in made.questions if not (settled and settled.confirmed and "revenue" in q.lower())]
     _merge(meaning, source_name, made, done)
     await asyncio.to_thread(meaning.save)
     return done
@@ -290,7 +291,7 @@ async def _improve(app: Any, source: str, looks: Sequence[Look], made: Draft, th
         _take(app, source, made, reply)
     if failed:
         what = "for all of it, so this is partly" if failed < len(parts) else "so this is"
-        done.remarks.append(f"The model couldn't be reached{' ' if failed < len(parts) else ', '}{what} the plain draft. "
+        done.remarks.append(f"Claude didn't answer{' ' if failed < len(parts) else ', '}{what} the plain draft. See why: querion doctor. "
                             "Run learn again to improve it.")
 
 

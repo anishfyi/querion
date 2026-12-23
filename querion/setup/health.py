@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import shutil
 import sys
 from collections.abc import Awaitable, Callable
@@ -33,6 +34,11 @@ class Finding:
     state: str  # "ok", "warn", "bad", or "off" for what isn't used
     words: str
     fix: str = ""
+
+    @property
+    def person(self) -> bool:
+        """The fix asks for something that only a person knows, so a script or a coding agent can't do it."""
+        return bool(re.match(r"querion (setup --(?!answers|page|fastdive)|web\b)", self.fix))
 
 
 async def examine(path: str | Path | None = None) -> list[Finding]:
@@ -87,7 +93,11 @@ def _settings(config: Config) -> list[Finding]:
                 "querion setup --keys",
             )
         )
-    else:
+    try:
+        _roles_of_chats(config)
+    except Exception as exc:
+        out.append(Finding("Settings", "bad", str(exc), "Correct it in the settings."))
+    if not out:
         out.append(Finding("Settings", "ok", f"{place} is complete."))
     env = config.path.parent / ".env" if config.path else None
     if env and env.exists() and env.stat().st_mode & 0o077:
@@ -95,7 +105,24 @@ def _settings(config: Config) -> list[Finding]:
     return out
 
 
+def _roles_of_chats(config: Config) -> None:
+    from querion.channels.people import check_roles
+
+    check_roles(config)
+
+
+def _waits(config: Config, part: str, name: str) -> list[Finding]:
+    """A part whose key has no value yet. Trying it would only bring a misleading error."""
+    from querion.setup.keys import without_value
+
+    names = without_value(config, part, name)
+    if not names:
+        return []
+    return [Finding(name if part == "sources" else _title(name), "bad", f"It waits for {', '.join(names)}.", "querion setup --keys")]
+
+
 async def _brain(config: Config) -> list[Finding]:
+    from querion.brain.claude_api import REFUSED
     from querion.setup.thinking import NOBODY, try_brain
 
     found = await try_brain(config.brain)
@@ -106,13 +133,20 @@ async def _brain(config: Config) -> list[Finding]:
         return [
             Finding("What thinks", "off", "There is no Claude API key, so Querion works only inside your own Claude Code.", "querion setup --brain")
         ]
-    return [Finding("What thinks", "bad", found.words, "querion setup --brain")]
+    fix = "querion setup --brain"
+    if found.words == NOBODY and config.missing:
+        fix = "querion setup --keys"
+    elif found.words == REFUSED:
+        fix = "querion setup --keys ANTHROPIC_API_KEY"
+    return [Finding("What thinks", "bad", found.words, fix)]
 
 
 async def _source(config: Config, source: Any) -> list[Finding]:
     from querion.setup.data import try_source
 
     part = source.name
+    if waits := _waits(config, "sources", part):
+        return waits
     found = await try_source(source.name, source.kind, source.settings, config.path.parent if config.path else Path.cwd())
     if not found.works:
         return [
@@ -121,7 +155,8 @@ async def _source(config: Config, source: Any) -> list[Finding]:
             )
         ]
     if found.can_write:
-        return [Finding(part, "warn", f"{found.words} Its login can change data.", f"querion setup --read-only {source.name}")]
+        words = found.words if "change data" in found.words else f"{found.words} Its login can change data."
+        return [Finding(part, "warn", words, f"querion setup --read-only {source.name}")]
     return [Finding(part, "ok", found.words)]
 
 
@@ -175,6 +210,8 @@ async def _chat(config: Config, name: str) -> list[Finding]:
     part, settings = _title(name), config.channels[name] or {}
     if settings.get("on") is False:
         return [Finding(part, "off", "Switched off in the settings.")]
+    if waits := _waits(config, "channels", name):
+        return waits
     chat = chats.CHATS.get(name)
     if chat is None:
         return [Finding(part, "bad", f"There is no chat app called {name}.", f"It can be: {', '.join(chats.CHATS)}.")]
@@ -344,7 +381,7 @@ def run(
     console = console or Console(highlight=False)
     if as_json:
         found = asyncio.run(examine(path))
-        print(json.dumps([asdict(f) for f in found], indent=2, ensure_ascii=False))
+        print(json.dumps([{**asdict(f), "person": f.person} for f in found], indent=2, ensure_ascii=False))
     else:
         with console.status("Looking at each part", spinner="dots", spinner_style=GOLD):
             found = asyncio.run(examine(path))

@@ -163,3 +163,71 @@ def test_calls_need_their_keys_too(home, no_keys, monkeypatch):  # noqa: F811
     path = home / "querion.yaml"
     path.write_text('company: Acme\ncall: {code: "${QUERION_CALL_CODE}"}\n')
     assert keys.missing(Book(path)) == ["ANTHROPIC_API_KEY", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "QUERION_CALL_CODE"]
+
+
+def test_a_refused_key_is_typed_again_by_its_name(home, no_keys, monkeypatch):  # noqa: F811
+    path = home / "querion.yaml"
+    path.write_text(SETTINGS)
+    old, new = "xoxb-" + "old-stand-in", "xoxb-" + "new-stand-in"
+    monkeypatch.setenv("SLACK_BOT_TOKEN", old)
+    (home / ".env").write_text(f"SLACK_BOT_TOKEN={old}\n")
+    kept = Script("")
+    assert main(["--config", str(path), "--keys", "SLACK_BOT_TOKEN"], talk=kept) == 0 and old in (home / ".env").read_text()
+    assert "press Enter to keep the old one" in kept.flat and "missing" not in kept.flat
+    assert main(["--config", str(path), "--keys", "SLACK_BOT_TOKEN"], talk=Script(new)) == 0
+    assert new in (home / ".env").read_text() and old not in (home / ".env").read_text()
+    odd = Script()
+    assert main(["--config", str(path), "--keys", "PATH"], talk=odd) == 2 and "The settings don't use PATH" in odd.flat
+
+
+def _alone(home, *words, timeout=60):  # noqa: F811
+    done = subprocess.run([cli.sys.executable, "-m", "querion.cli", "--config", str(home / "querion.yaml"), *words], stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=timeout,
+                          env={"PATH": os.environ["PATH"], "HOME": str(home), "ANTHROPIC_CONFIG_DIR": str(home / "none"), "ANTHROPIC_BASE_URL": "http://127.0.0.1:9",
+                               "ANTHROPIC_API_KEY": "sk-ant-" + "x" * 40})
+    return done.returncode, " ".join((done.stdout + done.stderr).split())
+
+
+def test_without_a_person_nothing_is_tried_for_ever_and_no_password_is_shown(home):  # noqa: F811
+    (home / "querion.yaml").write_text('company: Acme\nsources: [{name: shop, kind: postgres, url: "postgresql://a:b@127.0.0.1:9/shop"}]\n')
+    code, said = _alone(home, "setup", "--brain")
+    assert code == 2 and said.count("Asking Claude") == 1 and "Nobody is here to correct this" in said
+    code, said = _alone(home, "setup", "--read-only", "shop")
+    assert code == 2 and "a person runs it in a terminal of their own" in said and "PASSWORD" not in said
+
+
+def test_the_doctor_says_what_waits_for_a_key_and_who_can_mend_it(home):  # noqa: F811
+    import json
+
+    (home / "querion.yaml").write_text(SETTINGS)
+    done = subprocess.run([cli.sys.executable, "-m", "querion.cli", "--config", str(home / "querion.yaml"), "doctor", "--json"], capture_output=True,
+                          text=True, timeout=60, env={"PATH": os.environ["PATH"], "HOME": str(home), "ANTHROPIC_CONFIG_DIR": str(home / "none")})
+    found = {f["part"]: f for f in json.loads(done.stdout)}
+    assert found["shop"]["words"] == "It waits for SHOP_URL." and found["Slack"]["words"] == "It waits for SLACK_BOT_TOKEN, SLACK_APP_TOKEN."
+    for part in ("Settings", "shop", "Slack", "What thinks"):
+        assert found[part]["fix"] == "querion setup --keys" and found[part]["person"], part
+    assert not found["Meaning"]["person"]
+
+
+def test_the_doctor_finds_a_role_that_nobody_described(home, no_keys, capsys):  # noqa: F811
+    import json
+
+    from querion.setup import doctor
+
+    (home / "querion.yaml").write_text('company: Acme\nchannels: {slack: {everyone: salse}}\n')
+    assert doctor(str(home / "querion.yaml"), as_json=True) == 1
+    found = next(f for f in json.loads(capsys.readouterr().out) if f["part"] == "Settings")
+    assert found["state"] == "bad" and "'salse', which isn't described" in found["words"]
+
+
+def test_the_log_of_a_service_holds_no_way_in(monkeypatch, capsys):
+    from querion import server
+
+    monkeypatch.setattr(server, "make_link", lambda *a, **k: "http://127.0.0.1:1/open?key=secret")
+    hall = SimpleNamespace(door=SimpleNamespace(here_only=True), config=None)
+    server._greet(hall, 8686, False)
+    assert "open?key=" in capsys.readouterr().out
+    monkeypatch.setenv("QUERION_SERVICE", "1")
+    server._greet(hall, 8686, False)
+    said = capsys.readouterr().out
+    assert "key=" not in said and "querion web" in said and "QUERION_SERVICE=1" in service.Systemd(config(Path("/tmp")), root=False).text()

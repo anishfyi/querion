@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import yaml
@@ -33,24 +33,43 @@ def missing(book: Book) -> list[str]:
     return list(dict.fromkeys([*names, *(name for name in _named(raw) if not os.environ.get(name))]))
 
 
-def ask_keys(talk: Talk, book: Book) -> bool:
-    names = missing(book)
+def without_value(config: Config, part: str, name: str) -> list[str]:
+    """The names without a value in one source or one chat app."""
+    if not config.missing or not config.path:
+        return []
+    raw = yaml.safe_load(config.path.read_text()) or {}
+    held = raw.get(part) or {}
+    entry = held.get(name) if isinstance(held, dict) else next((s for s in held if isinstance(s, dict) and s.get("name") == name), None)
+    return [n for n in dict.fromkeys(_named(entry)) if n in config.missing]
+
+
+def ask_keys(talk: Talk, book: Book, again: Sequence[str] = ()) -> bool:
+    """Ask for every key without a value, or for those in `again`, when a service has refused them."""
+    names = [name.strip().strip("${}") for name in again] or missing(book)
+    used = list(dict.fromkeys([KEY, *_named(yaml.safe_load(book.text) or {})]))
+    if wrong := [name for name in names if name not in (*used, CODE, *(name for name, *_ in LIVEKIT))]:
+        raise ValueError(f"The settings don't use {', '.join(wrong)}. They use: {', '.join(used)}.")
     if not names:
-        talk.good("Every key that the settings name has a value. Check them with: querion doctor")
+        talk.good("Every key that the settings name has a value. Check them with: querion doctor. To type one again: querion setup --keys NAME")
         return True
     if not talk.asks:
-        raise ValueError(f"Still without a value: {', '.join(names)}. A person types these in a terminal of their own: querion setup --keys")
+        more = f" {' '.join(names)}" if again else ""
+        raise ValueError(f"{'To type again' if again else 'Still without a value'}: {', '.join(names)}. "
+                         f"A person types these in a terminal of their own: querion setup --keys{more}")
     talk.title("Your keys")
-    talk.say(f"{'One value is' if len(names) == 1 else f'{len(names)} values are'} missing. What you type isn't shown, and it goes only into "
+    first = "" if again else f"{'One value is' if len(names) == 1 else f'{len(names)} values are'} missing. "
+    talk.say(f"{first}What you type isn't shown, and it goes only into "
              f"{tidy(book.env_path)}, which other users can't read.")
     talk.say()
     left = []
     for name in names:
-        value = talk.ask(f"{name}{_about(name)}", hidden=True, optional=True, check=_check(name))
+        held = bool(os.environ.get(name))
+        keep = "  (press Enter to keep the old one)" if held else ""
+        value = talk.ask(f"{name}{_about(name)}{keep}", hidden=True, optional=True, check=_check(name))
         if value:
             book.secret(name, value)
             book.save()                             # each one is kept, also when the next one has to wait
-        else:
+        elif not held:
             left.append(name)
     if left:
         talk.warn(f"Still without a value: {', '.join(left)}. Come back with: querion setup --keys")
