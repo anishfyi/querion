@@ -160,6 +160,9 @@ h2{font-size:clamp(62px,8vw,144px);margin-left:-.02em}
 .care dt{padding-top:18px;border-top:1px solid var(--ink);font:400 clamp(32px,2.9vw,46px)/1 var(--font-tall);letter-spacing:-.005em}.care dd{margin-top:10px;color:var(--muted)}
 .family{padding-top:clamp(110px,13vw,210px)}.family h2{margin:0 0 26px;font-size:clamp(44px,4vw,68px)}.family li b{font-weight:650;font-size:20px;letter-spacing:-.025em}
 .lost{min-height:70svh;padding-block:180px 60px}.lost p{margin-top:24px}.lost .get{margin-top:26px}
+@media(min-width:1001px) and (max-width:1200px){.chart em{padding-left:5px;padding-right:0}.chart b{font-size:14px}}
+/* On a short laptop window the bars stay below her face. */
+@media(min-width:1001px) and (max-height:820px){.chart{height:31%}}
 @media(prefers-reduced-motion:no-preference){.chart i{transition:transform .8s cubic-bezier(.2,.8,.2,1)}.chart p{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .3s}.art::before{transition:transform .45s cubic-bezier(.2,.8,.2,1)}#g2 .art::before{transition-delay:.12s}#g3 .art::before{transition-delay:.24s}}
 @media(max-width:1000px){.hero,.setup,.who{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}h1{font-size:15.5vw}.lead{padding:104px var(--gut) 28px}.b{margin-top:8px}.asks button{min-height:44px}.oracle .print{flex:none;height:clamp(500px,88vw,760px)}.who .print{height:clamp(420px,88vw,760px)}.trace pre{margin-left:0}.care dl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
