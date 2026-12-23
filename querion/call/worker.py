@@ -7,6 +7,7 @@ import contextlib
 import hashlib
 import json
 import logging
+import math
 import os
 import socket
 from collections.abc import Awaitable, Callable
@@ -24,10 +25,10 @@ log = logging.getLogger("querion")
 
 class _Discreet(logging.Filter):
     """LiveKit marks what somebody said with lk.pii. That never reaches a log, since it could be the code. What the WebRTC
-    library says about each network path helps nobody who runs Querion."""
+    library says about its own work helps nobody who runs Querion."""
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if str(record.msg).startswith("libwebrtc"):
+        if record.getMessage().startswith(("libwebrtc", "livekit_ffi")):
             return False
         for name in [n for n in record.__dict__ if n.startswith("lk.pii")]:
             del record.__dict__[name]
@@ -60,7 +61,8 @@ class Worker:
         self.server = AgentServer(
             job_executor_type=JobExecutorType.THREAD, num_idle_processes=1, ws_url=url, api_key=key, api_secret=secret,
             host="127.0.0.1", port=0,                                       # its health page is nobody else's business
-            load_fnc=lambda: 0.0, load_threshold=1.0,                       # a busy laptop must not refuse its owner's call
+            # A busy laptop must not refuse its owner's call, nor a second room that comes while the first is still starting.
+            load_fnc=lambda: 0.0, load_threshold=math.inf,
             drain_timeout=2, session_end_timeout=5.0, shutdown_process_timeout=5.0,
         )
         self.server.rtc_session(answer, agent_name=name, on_request=_accept)

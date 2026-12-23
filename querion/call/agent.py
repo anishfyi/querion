@@ -139,6 +139,7 @@ class Talk:
 
     async def run(self) -> None:
         room = self.room
+        self.loop.set_exception_handler(_aside)
         room.on("participant_connected", lambda who: self._came())
         room.on("participant_disconnected", self._left)
         room.on("disconnected", lambda *_: self._gone.set())
@@ -217,6 +218,7 @@ class Talk:
             },
             stt_context_options={"forward_chat_context": False},        # the answers stay out of what the listening company gets
             tts_text_transforms=None, aec_warmup_duration=None, user_away_timeout=None, max_tool_steps=1,
+            session_close_transcript_timeout=0.2,
         )
         session.on("user_input_transcribed", self._heard)
         session.on("agent_state_changed", self._changed)
@@ -473,6 +475,11 @@ class Talk:
         await asyncio.sleep(0.3)
         self.line.hang_up(self.call_id)
         self._gone.set()
+
+
+def _aside(loop: asyncio.AbstractEventLoop, what: dict[str, Any]) -> None:
+    """A task of LiveKit's that failed and that nobody asked about. What matters of it has come as an event of the session."""
+    log.debug("Something beside a call failed: %s", type(what.get("exception")).__name__)
 
 
 def _whole(text: str) -> str:

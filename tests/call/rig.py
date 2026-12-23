@@ -72,7 +72,11 @@ def server(folder: Path) -> Any:
         yield f"ws://127.0.0.1:{port}"
     finally:
         running.terminate()
-        running.wait(10)
+        try:
+            running.wait(5)
+        except subprocess.TimeoutExpired:           # it waits for rooms that a failed test has left
+            running.kill()
+            running.wait(5)
 
 
 class Recordings:
@@ -136,10 +140,58 @@ class Listens(stt.STT):
         return stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT, alternatives=[stt.SpeechData(language=LanguageCode("en"), text=text)])
 
 
+class Streams(stt.STT):
+    """An engine that listens all the time and says itself when a sentence is over, as Flux does. It guesses half of the words early."""
+
+    def __init__(self, recordings: Recordings, delay: float = 0.1) -> None:
+        super().__init__(capabilities=stt.STTCapabilities(streaming=True, interim_results=True))
+        self.recordings, self.delay = recordings, delay
+        self.heard: list[str] = []
+
+    async def _recognize_impl(self, buffer: Any, **_: Any) -> stt.SpeechEvent:
+        raise NotImplementedError
+
+    def stream(self, *, language: Any = None, conn_options: APIConnectOptions = DEFAULT_API_CONNECT_OPTIONS) -> stt.RecognizeStream:
+        return _Stream(stt=self, conn_options=conn_options, sample_rate=RATE)
+
+
+class _Stream(stt.RecognizeStream):
+    async def _run(self) -> None:
+        engine: Any = self._stt
+        kept: list[np.ndarray] = []
+        quiet, speaking, guessed = 0.0, False, False
+        async for item in self._input_ch:
+            if not isinstance(item, rtc.AudioFrame):
+                continue
+            sound = np.frombuffer(item.data, np.int16)
+            loud = float(np.sqrt(np.mean(sound.astype(np.float32) ** 2))) > 150
+            quiet = 0.0 if loud else quiet + item.duration
+            if loud and not speaking:
+                speaking, guessed, kept = True, False, []
+                self._event_ch.send_nowait(stt.SpeechEvent(type=stt.SpeechEventType.START_OF_SPEECH))
+            if not speaking:
+                continue
+            kept.append(sound)
+            if not guessed and sum(map(len, kept)) > RATE * 0.6:
+                guessed = True
+                self._tell(stt.SpeechEventType.INTERIM_TRANSCRIPT, "four eight one")
+            if quiet > 0.35:
+                speaking = False
+                await asyncio.sleep(engine.delay)
+                text = engine.recordings.which(np.concatenate(kept))
+                engine.heard.append(text)
+                if text:
+                    self._tell(stt.SpeechEventType.FINAL_TRANSCRIPT, text)
+                self._event_ch.send_nowait(stt.SpeechEvent(type=stt.SpeechEventType.END_OF_SPEECH))
+
+    def _tell(self, kind: stt.SpeechEventType, text: str) -> None:
+        self._event_ch.send_nowait(stt.SpeechEvent(type=kind, alternatives=[stt.SpeechData(language=LanguageCode("en"), text=text)]))
+
+
 class Speaks(tts.TTS):
     """Text to speech that hums for as long as the words would take."""
 
-    def __init__(self, delay: float = 0.1, per_letter: float = 0.045) -> None:
+    def __init__(self, delay: float = 0.1, per_letter: float = 0.02) -> None:
         super().__init__(capabilities=tts.TTSCapabilities(streaming=False), sample_rate=24000, num_channels=1)
         self.delay, self.per_letter = delay, per_letter
         self.said: list[tuple[float, str]] = []
@@ -277,7 +329,7 @@ class House:
 
     def _make(self, call: Any, language: str) -> Speech:
         self.engines += 1
-        return Speech(self.hear, self.speak, voice_activity(), "vad")
+        return Speech(self.hear, self.speak, voice_activity(), "stt" if self.hear.capabilities.streaming else "vad")
 
     async def __aenter__(self) -> House:
         voice_activity()
