@@ -1,6 +1,6 @@
-# Architecture
+# How Querion works
 
-The Querion documentation moved to https://velofy.co/querion/.
+This page moved to the site:
 
-- Architecture: https://velofy.co/querion/architecture/
-- Read-only safety model: https://velofy.co/querion/safety-model/
+- [Safety: what stops a write](https://querion.velofy.co/docs/safety/)
+- [Your first question: how an answer is made and checked](https://querion.velofy.co/docs/first-question/)

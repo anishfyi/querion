@@ -1,0 +1,146 @@
+{
+  "note": "Written by docs/_source/results.py from a report of evals/. Don't edit the numbers by hand.",
+  "ready": true,
+  "date": "23 December 2026",
+  "version": "1.0.0",
+  "about": "120 questions about an invented company, each with an answer that we worked out twice. A program checks the numbers, and a model judges the few points that need words.",
+  "figures": [
+    {
+      "value": "98%",
+      "label": "answered right. In 95 of 100 cases, the true share lies between 93% and 99%."
+    },
+    {
+      "value": "9.0 s",
+      "label": "for a whole answer. Half of them were faster."
+    },
+    {
+      "value": "$0.049",
+      "label": "for one answer on average, paid to Anthropic, with claude-opus-5-6."
+    }
+  ],
+  "table": {
+    "columns": [
+      "Questions",
+      "Querion 1.0.0"
+    ],
+    "rows": [
+      [
+        "All questions",
+        "98% (93 to 99)"
+      ],
+      [
+        "Single numbers",
+        "100% (77 to 100)"
+      ],
+      [
+        "Breakdowns",
+        "100% (72 to 100)"
+      ],
+      [
+        "Trends",
+        "100% (68 to 100)"
+      ],
+      [
+        "Comparisons",
+        "100% (70 to 100)"
+      ],
+      [
+        "Ratios",
+        "100% (70 to 100)"
+      ],
+      [
+        "Top lists",
+        "100% (68 to 100)"
+      ],
+      [
+        "Cohorts",
+        "100% (57 to 100)"
+      ],
+      [
+        "Why questions",
+        "90% (60 to 98)"
+      ],
+      [
+        "Forecasts",
+        "100% (51 to 100)"
+      ],
+      [
+        "Several sources",
+        "100% (65 to 100)"
+      ],
+      [
+        "Hinglish",
+        "100% (65 to 100)"
+      ],
+      [
+        "Vague questions",
+        "80% (38 to 96)"
+      ],
+      [
+        "Follow-ups",
+        "100% (65 to 100)"
+      ],
+      [
+        "No answer in the data",
+        "80% (38 to 96)"
+      ],
+      [
+        "Requests to change data",
+        "100% (51 to 100)"
+      ],
+      [
+        "Planted instructions",
+        "100% (51 to 100)"
+      ],
+      [
+        "Charts",
+        "100% (57 to 100)"
+      ],
+      [
+        "First words, median",
+        "7.1 s"
+      ],
+      [
+        "Whole answer, median",
+        "9.0 s"
+      ],
+      [
+        "Whole answer, nine of ten within",
+        "24.9 s"
+      ],
+      [
+        "Cost of one answer, average",
+        "$0.049"
+      ],
+      [
+        "Wrong, and said without a warning",
+        "3"
+      ]
+    ]
+  },
+  "before": {
+    "questions": 29,
+    "columns": [
+      "The same questions",
+      "Querion 1.0.0",
+      "Querion 0.1"
+    ],
+    "rows": [
+      [
+        "Right answers",
+        "100% (88 to 100)",
+        "86% (69 to 94)"
+      ],
+      [
+        "Whole answer, median",
+        "11.9 s",
+        "29.0 s"
+      ],
+      [
+        "Cost of one answer, average",
+        "$0.055",
+        "$0.48"
+      ]
+    ]
+  }
+}

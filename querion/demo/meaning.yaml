@@ -1,0 +1,182 @@
+# What the words and numbers of Example Textiles mean. Querion reads this file before it answers.
+# Edit it freely: a metric needs a name, what it means and one query that computes it.
+
+metrics:
+  - name: Net sales
+    about: >
+      What customers paid for goods after discounts, without tax and shipping. Cancelled orders and
+      test orders don't count. Refunds are not taken off. This is what "sales" and "revenue" mean here.
+    source: shop
+    sql: |
+      SELECT SUM(subtotal - discount) AS net_sales
+      FROM orders
+      WHERE status <> 'cancelled' AND NOT is_test
+    unit: "₹"
+    time_column: placed_at
+    dimensions: [channel, store_id, coupon]
+    synonyms: [sales, revenue, turnover, bikri]
+    good: up
+    confirmed: true
+
+  - name: Orders
+    about: Orders that were placed and not cancelled, without test orders.
+    source: shop
+    sql: |
+      SELECT COUNT(*) AS orders
+      FROM orders
+      WHERE status <> 'cancelled' AND NOT is_test
+    unit: orders
+    time_column: placed_at
+    dimensions: [channel, store_id, coupon]
+    synonyms: [number of orders, order count]
+    good: up
+    confirmed: true
+
+  - name: Average order value
+    about: Net sales divided by the number of orders.
+    source: shop
+    sql: |
+      SELECT SUM(subtotal - discount) / COUNT(*) AS average_order_value
+      FROM orders
+      WHERE status <> 'cancelled' AND NOT is_test
+    unit: "₹"
+    time_column: placed_at
+    dimensions: [channel, store_id]
+    synonyms: [AOV, basket size]
+    good: up
+    confirmed: true
+
+  - name: Refunds paid
+    about: Money that went back to customers, with the tax in it. Only refunds that are done.
+    source: shop
+    sql: |
+      SELECT SUM(amount) AS refunds_paid
+      FROM refunds
+      WHERE status = 'done'
+    unit: "₹"
+    time_column: done_at
+    dimensions: [reason]
+    synonyms: [refunds, money returned]
+    good: down
+    confirmed: true
+
+  - name: Gross margin
+    about: >
+      The share of net sales that is left after the cost of the goods. Take the cost from
+      products.cost. Don't use products.margin_pct: it is the mark-up on cost, not the margin.
+    source: shop
+    sql: |
+      SELECT 100.0 * (SUM(i.line_total) - SUM(i.quantity * p.cost)) / SUM(i.line_total) AS gross_margin
+      FROM order_items i
+      JOIN orders o ON o.id = i.order_id
+      JOIN products p ON p.id = i.product_id
+      WHERE o.status <> 'cancelled' AND NOT o.is_test
+    unit: "%"
+    time_column: o.placed_at
+    dimensions: [p.category_id, i.product_id, o.store_id]
+    synonyms: [margin]
+    good: up
+    confirmed: true
+
+  - name: New customers
+    about: Accounts made in the period. One person can have two accounts with the same phone number.
+    source: shop
+    sql: SELECT COUNT(*) AS new_customers FROM customers
+    unit: customers
+    time_column: created_at
+    dimensions: [source, campaign, city]
+    good: up
+    confirmed: true
+
+  - name: Conversion rate
+    about: Online orders for every 100 visits to the website and the app. A visit is one session.
+    source: shop
+    sql: |
+      SELECT 100.0 * (SELECT COUNT(*) FROM orders WHERE store_id IS NULL AND status <> 'cancelled' AND NOT is_test)
+             / (SELECT SUM(sessions) FROM web_sessions) AS conversion_rate
+    unit: "%"
+    synonyms: [conversion]
+    good: up
+    confirmed: true
+
+  - name: Late deliveries
+    about: The share of delivered parcels that came after the promised day, in India time.
+    source: shop
+    sql: |
+      SELECT 100.0 * AVG(CASE WHEN CAST(delivered_at + INTERVAL 330 MINUTE AS DATE) > promised_on THEN 1 ELSE 0 END) AS late_deliveries
+      FROM shipments
+      WHERE status = 'delivered'
+    unit: "%"
+    time_column: delivered_at
+    dimensions: [courier]
+    synonyms: [late parcels, delays]
+    good: down
+    confirmed: true
+
+  - name: Marketing spend
+    about: What we paid for ads and broadcasts.
+    source: office
+    sql: SELECT SUM(spend) AS marketing_spend FROM marketing_spend
+    unit: "₹"
+    time_column: day
+    dimensions: [channel, campaign]
+    synonyms: [ad spend, ads]
+    confirmed: true
+
+  - name: Sales target
+    about: The net sales each store and the online shop should reach in a month. Kept in lakh, so 1 is ₹1,00,000.
+    source: office
+    sql: SELECT SUM(target_lakh) * 100000 AS sales_target FROM targets
+    unit: "₹"
+    time_column: month
+    dimensions: [place]
+    synonyms: [target, goal]
+    confirmed: true
+
+terms:
+  - word: online
+    means: Orders without a store (store_id is empty). They come through the website, the app or WhatsApp.
+  - word: store
+    means: One of our own shops. People call it by its city, for example "Jaipur" for MI Road.
+  - word: net_total
+    means: What the customer pays, with tax and shipping inside. It is not net sales, whatever the name says.
+  - word: payments.amount
+    means: Paise, not rupees. Divide by 100. One order can have several payments, and failed ones are kept too.
+  - word: Home linen
+    means: The old name of the category Bed and bath. order_items.category keeps the name of the day, so join products and categories instead.
+  - word: a day
+    means: A day in India. Add 330 minutes to a UTC time before you take its date.
+  - word: financial year
+    means: April to March.
+  - word: test order
+    means: An order our own team placed to try something (is_test). It never counts.
+  - word: best seller
+    means: The product with the most net sales, unless somebody asks for units.
+  - word: lakh, crore
+    means: 1 lakh is 1,00,000 and 1 crore is 1,00,00,000. Write rupees the Indian way.
+
+approved:
+  - question: How have weekly sales been going?
+    source: shop
+    sql: |
+      SELECT CAST(date_trunc('week', placed_at + INTERVAL 330 MINUTE) AS DATE) AS week, SUM(subtotal - discount) AS net_sales
+      FROM orders
+      WHERE status <> 'cancelled' AND NOT is_test
+        AND placed_at + INTERVAL 330 MINUTE >= date_trunc('week', now() AT TIME ZONE 'Asia/Kolkata') - INTERVAL 8 WEEK
+        AND placed_at + INTERVAL 330 MINUTE < date_trunc('week', now() AT TIME ZONE 'Asia/Kolkata')
+      GROUP BY 1
+      ORDER BY 1
+    chart: column
+    by: the owner
+
+  - question: What is running low in the warehouse?
+    source: shop
+    sql: |
+      SELECT p.name, s.on_hand
+      FROM stock s
+      JOIN products p ON p.id = s.product_id
+      WHERE s.day = (SELECT MAX(day) FROM stock)
+      ORDER BY s.on_hand
+      LIMIT 10
+    chart: bar
+    by: the owner

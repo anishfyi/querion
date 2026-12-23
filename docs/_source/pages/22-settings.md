@@ -1,0 +1,135 @@
+title = "Settings"
+about = "One file, querion.yaml. Every setting has a sensible value, so most companies write about twenty lines."
+group = "Your data"
+art = { file = "settings", focus = ".3 .3", by = "Orazio Gentileschi, A Sibyl, 17th century" }
+---
+## Where the file is
+
+Querion looks for its settings in this order:
+
+1. the file you name with `--config`
+2. the file in the variable `QUERION_CONFIG`
+3. `querion.yaml` in the folder you are in
+4. `~/.querion/querion.yaml`
+
+A file called `.env` beside it is read first. Write `${NAME}` anywhere in the settings, and Querion puts in the value from `.env` or from the computer's own variables. Keys and passwords belong there, never in `querion.yaml`.
+
+## A complete example
+
+```yaml
+company: Example Textiles
+about: |
+  We sell sarees, kurtas and quilts online and in eight stores.
+  The busy weeks are the ones before Diwali.
+currency: "₹"
+timezone: Asia/Kolkata
+year_starts: 4                       # the financial year begins in April
+
+sources:
+  - name: shop
+    kind: postgres
+    url: ${SHOP_DATABASE_URL}
+
+channels:
+  slack:
+    bot_token: ${SLACK_BOT_TOKEN}
+    app_token: ${SLACK_APP_TOKEN}
+    everyone: member
+
+web:
+  address: https://querion.example.com
+  password: ${QUERION_WEB_PASSWORD}  # querion setup --password
+
+people:
+  roles:
+    member:
+      hide: [shop.customers.phone, shop.customers.email]
+  members:
+    - {name: Asha, role: owner, slack: U0123456789}
+```
+
+## The company
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `company` | The name used in answers and files | `your company` |
+| `about` | A few lines about the business. Querion reads them before every answer | empty |
+| `currency` | Your currency, as a code or a sign: `INR` or `"₹"` | empty |
+| `timezone` | Decides when a day begins, for example `Asia/Kolkata` | `UTC` |
+| `week_starts` | The first day of the week | `monday` |
+| `year_starts` | The month your financial year begins, 1 to 12 | `1` |
+| `language` | A language to always answer in | the language of the question |
+
+## brain
+
+How Querion reaches Claude. [Installation](/docs/installation/#choose-how-querion-reaches-claude) explains the choice.
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `provider` | `anthropic`, `bedrock`, `vertex` or `foundry` | `anthropic` |
+| `model` | Does the analysis | `claude-opus-5-6` |
+| `fast_model` | Helpers, short lookups and calls | `claude-sonnet-5-6` |
+| `effort` | How long it thinks: `low`, `medium` or `high`. In our tests `low` was as right as `medium` | `low` |
+| `settings` | Options for the provider: `aws_region` for Bedrock, `project_id` and `region` for Vertex, `resource` for Foundry | empty |
+
+## sources
+
+A list. Each has a `name`, a `kind`, what that kind needs, and an optional `about`. [Data sources](/docs/sources/) has every kind.
+
+## channels
+
+One block for each chat app. Leave an app out, or write `on: false`, and it stays off. The pages for [Slack](/docs/slack/), [Telegram](/docs/telegram/), [WhatsApp](/docs/whatsapp/), [Teams](/docs/teams/), [Discord](/docs/discord/) and [iMessage](/docs/imessage/) list what each one needs. Two settings are the same in all of them:
+
+| Setting | What it does |
+|---|---|
+| `groups` | A role for each group or channel, for example `C0123456789: sales` |
+| `everyone` | A role for all your colleagues in that app, so that nobody needs a code. Only in apps that outsiders can't reach, such as Slack and Teams |
+
+## web
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `host` | Where it listens | `127.0.0.1`, only this computer |
+| `port` | The port | `8686` |
+| `address` | The public address, when it has one | none |
+| `password` | The owner's password, as a hash. `querion setup --password` writes it. Needed as soon as other computers can reach the page | none |
+| `proxies` | Addresses of a proxy in front of it | `127.0.0.1` |
+| `starters` | Up to six example questions on the first page | none |
+
+## people
+
+`roles` says what each group may see, and `members` says who has which role. [People and roles](/docs/people/) has examples.
+
+| Setting of a role | What it does | If you leave it out |
+|---|---|---|
+| `sources` | The sources it may use | all |
+| `tables` | The tables it may see, for example `shop.orders` or `shop.*` | all |
+| `hide` | Tables and columns it may never see | none |
+| `manage` | May let people in, confirm metrics and change schedules | `false` |
+
+## limits
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `per_day` | Questions one person can ask in a day. 0 means no limit | `200` |
+| `dollars_per_answer` | The most one answer may cost | `2.0` |
+| `answer_seconds` | The longest one answer may take | `240` |
+| `query_seconds` | The longest one query may take | `30` |
+| `rows` | The most rows one read may bring back | `5000` |
+| `steps` | Rounds with the model for one question | `24` |
+| `helpers` | Helpers at work at the same time | `6` |
+
+## memory
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `keep_days` | How long conversations are kept. 0 keeps them for good | `180` |
+| `keep_log_days` | How long the log of who asked what is kept | `400` |
+
+## outputs and schedules
+
+`outputs` holds the look of files and the sign-in for Power BI: [Charts, slides and files](/docs/outputs/). `schedules` is a list of reports: [Schedules and alerts](/docs/schedules/).
+
+## home
+
+Querion keeps its memory, its log and the files it makes in a folder called `.querion` beside the settings. Set `home`, or the variable `QUERION_HOME`, to put it somewhere else.

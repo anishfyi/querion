@@ -1,0 +1,50 @@
+# Querion on a server, with Docker Compose.
+#
+#   docker compose run --rm querion setup      answer a few questions once
+#   docker compose up -d                       run it
+#   docker compose run --rm querion doctor     check every part
+#
+# To open it from other computers with a certificate, set QUERION_DOMAIN to a name that leads here
+# (for example in a file called .env beside this one) and start it with:
+#   docker compose --profile https up -d
+
+name: querion
+
+services:
+  querion:
+    image: ${QUERION_IMAGE_NAME:-querion}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8686:8686"         # this server only; other computers come in through https below
+    environment:
+      QUERION_DOMAIN: ${QUERION_DOMAIN:-}
+    volumes:
+      - data:/data                    # settings, keys and memory
+      # - ./exports:/exports:ro       # a folder with CSV and Excel files
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # a database on the server itself
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${QUERION_DOMAIN:-localhost} --to querion:8686
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+    depends_on:
+      querion:
+        condition: service_healthy
+
+volumes:
+  data:
+  certificates:

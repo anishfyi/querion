@@ -1,0 +1,39 @@
+{
+ "channels": {
+  "discord": "Tested against a local stand-in for Discord's API and gateway, not yet with a real bot",
+  "imessage": "Tested against a local stand-in for Chert's API, not yet on a real line",
+  "slack": "Tested against a local stand-in for Slack's Web API and Socket Mode, not yet in a real workspace",
+  "teams": "Tested with Microsoft's SDK against a local stand-in for its connector, not yet in a real tenant",
+  "telegram": "Tested against a local stand-in for the Bot API, not yet with a real bot",
+  "whatsapp": "Tested against a local stand-in for Meta's Cloud API, not yet with a real number"
+ },
+ "outputs": {
+  "chart": "Our tests draw every kind, light and dark, and check that the words fit and don't touch",
+  "dashboard": "Our tests open the page in a real browser",
+  "excel": "Our tests read each workbook back with a program. They don't open it in Excel",
+  "powerbi": "Checked against Microsoft's published schemas, not yet opened in Power BI Desktop",
+  "slides": "Our tests read each deck back with a program. They don't open it in PowerPoint"
+ },
+ "sources": {
+  "bigquery": "Tested against a stand-in built from Google's documentation, not the real service",
+  "clickhouse": "Tested against ClickHouse 25.8 in Docker",
+  "databricks": "Tested against a stand-in built from Databricks' documentation, not the real service",
+  "duckdb": "Tested against real DuckDB files",
+  "files": "Tested against real CSV, Excel, JSON and Parquet files",
+  "ga4": "Tested against a stand-in built from Google's documentation, not the real service",
+  "http": "Tested against a local web server and tried with the public API of GitHub",
+  "hubspot": "Tested against a stand-in built from HubSpot's documentation, not the real service",
+  "mariadb": "Tested against MariaDB 11.8 in Docker",
+  "mcp": "Tested against MCP servers on this computer, as a program and over HTTP",
+  "mysql": "Tested against MySQL 8.4 in Docker",
+  "postgres": "Tested against Postgres 17 in Docker",
+  "razorpay": "Tested against a stand-in built from Razorpay's documentation, not the real service",
+  "redshift": "Its way of reading rows is tested against Postgres 17, not against a real Redshift",
+  "sheets": "The link way was tried with a public Google Sheet. The service account way is tested against a stand-in, not the real service",
+  "shopify": "Tested against a stand-in, with every question checked against Shopify's published schema, not against a real shop",
+  "snowflake": "Tested against a stand-in built from Snowflake's documentation, not the real service",
+  "sqlite": "Tested against real SQLite files",
+  "sqlserver": "Tested against SQL Server 2022 in Docker",
+  "stripe": "Tested against a stand-in built from Stripe's documentation, not the real service"
+ }
+}

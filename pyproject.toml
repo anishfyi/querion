@@ -1,39 +1,101 @@
 [build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "querion"
-version = "0.1.0"
-description = "A strictly read-only, natural-language data analyst that runs on the Claude Code CLI and plugs into any platform."
+version = "1.0.0"
+description = "An open source data analyst you can message. It reads your databases and business apps, checks its numbers, and makes charts, slides, spreadsheets and Power BI reports."
 readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
-authors = [{ name = "anishfyi" }]
-keywords = ["analytics", "natural-language", "postgres", "claude", "read-only", "data-analyst"]
+requires-python = ">=3.11,<3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Velofy", email = "hello@velofy.co" }]
+keywords = ["analytics", "data-analyst", "agent", "text-to-sql", "slack", "telegram", "whatsapp", "teams", "discord", "imessage", "power-bi", "claude"]
+classifiers = [
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Information Technology",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database :: Front-Ends",
+    "Topic :: Office/Business",
+]
 dependencies = [
+    "anthropic>=2.20",
+    "asyncpg>=0.30",
+    "croniter>=6.0",
+    "duckdb>=2.0",
+    "httpx>=0.28",
+    "jiter>=0.10",
+    "jsonschema>=4.23",
+    "markdown-it-py>=3.0",
+    "mcp>=2.4",
+    "numpy>=2.0",
+    "lxml>=5.3",
+    "openpyxl>=3.1",
+    "pillow>=11.0",
+    "pyjwt[crypto]>=2.10",
+    "python-pptx>=1.0.2",
     "pyyaml>=6.0",
-    "psycopg2-binary>=2.9",
-    "requests>=2.28",
+    "resvg-py>=0.4",
+    "rich>=14.0",
+    "sqlglot>=30.0",
+    "starlette>=1.0",
+    "uvicorn>=0.35",
+    "xlsxwriter>=3.2",
 ]
 
 [project.optional-dependencies]
-web = ["fastapi>=0.110", "uvicorn>=0.27"]
-charts = ["matplotlib>=3.7"]
-dotenv = ["python-dotenv>=1.0"]
-all = ["fastapi>=0.110", "uvicorn>=0.27", "matplotlib>=3.7", "python-dotenv>=1.0"]
+slack = ["slack-bolt>=1.31", "aiohttp>=3.10"]
+telegram = ["aiogram>=3.30"]
+teams = ["microsoft-teams-apps>=2.3"]
+discord = ["discord.py>=2.7"]
+mysql = ["pymysql>=1.1", "cryptography>=43"]
+sqlserver = ["pymssql>=2.4"]
+chat = ["querion[slack,telegram,teams,discord]"]
+databases = ["querion[mysql,sqlserver]"]
+bedrock = ["anthropic[bedrock]"]
+vertex = ["anthropic[vertex]"]
+all = ["querion[chat,databases,bedrock,vertex]"]
+
+[dependency-groups]
+dev = ["pytest>=8.4", "pytest-asyncio>=1.2", "pytest-xdist>=3.8", "playwright>=1.55", "respx>=0.22", "ruff>=0.13"]
 
 [project.urls]
 Homepage = "https://querion.velofy.co/"
-Documentation = "https://velofy.co/querion/"
+Documentation = "https://querion.velofy.co/docs/"
 Repository = "https://github.com/anishfyi/querion"
-"Semantic layer (Trove)" = "https://github.com/anishfyi/trove"
+Issues = "https://github.com/anishfyi/querion/issues"
 
 [project.scripts]
 querion = "querion.cli:main"
 
-[tool.setuptools]
+[tool.hatch.build.targets.wheel]
 packages = ["querion"]
 
-[tool.setuptools.package-data]
-querion = ["web/*.html"]
+[tool.hatch.build.targets.sdist]
+include = ["querion", "tests", "README.md", "LICENSE", "querion.example.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "docker: needs a database in Docker (run with -m docker)",
+    "live: talks to a real paid service (run with -m live)",
+]
+addopts = "-m 'not docker and not live' -q"
+
+[tool.ruff]
+line-length = 150
+target-version = "py311"
+extend-exclude = ["docs"]              # the site has its own build script for a newer Python
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
+ignore = ["ASYNC109", "B905", "S101", "S608", "S603", "S607"]
+per-file-ignores = { "tests/*" = ["S", "E501", "ASYNC"], "evals/*" = ["S", "E501"], "querion/words.py" = ["E501"], "querion/swarm.py" = ["E501"], "querion/guard/numbers.py" = ["E501"] }

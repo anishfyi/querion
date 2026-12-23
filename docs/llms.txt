@@ -1,23 +1,53 @@
 # Querion
 
-> Querion is a read-only data analyst for Postgres and read-only web APIs. Ask a question in plain English and it replies with the number, a table, the SQL it ran, and a chart when one helps. The model (through the Claude Code command line) only writes requests; Querion checks each one and runs it in a read-only session. A database role that can only SELECT is the real guarantee. Query results are sent to the model.
+> Querion is a free, open source data analyst that a company runs itself. People ask it questions in Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage, a web app or the terminal. It writes the queries, reads the company's data, checks its numbers and answers with the working beside it. It only reads.
 
-Install: `git clone https://github.com/anishfyi/querion.git && cd querion && pip install -e ".[all]"`. Free, MIT licence, made by Velofy.
+- Licence: MIT. Made by Velofy (https://velofy.co/).
+- Runs on macOS and Linux, on a laptop or a server. Install: `curl -fsSL https://querion.velofy.co/install.sh | sh`
+- Thinks with Claude, through an Anthropic API key or Amazon Bedrock, Google Vertex AI or Microsoft Foundry. A Claude plan (Free, Pro, Max, Team) can't run Querion. A person with a plan can add its reading tools to their own Claude Code: `claude mcp add querion -- querion mcp --tools`
+- Reads Postgres, Redshift, MySQL, MariaDB, SQL Server, ClickHouse, Snowflake, BigQuery, Databricks, SQLite, DuckDB, files, Google Sheets, Stripe, Shopify, Razorpay, HubSpot, Google Analytics 4, any web API and MCP servers.
+- Makes charts, PowerPoint, Excel, dashboards and Power BI projects. Sends reports on a schedule and alerts.
+- Safety: a parser that allows only one plain read, a read-only session, and a login that can only read. The login is the real lock.
+- Not every connector has been tested against the real service. The page Test results says which.
+- Calls on FaceTime are being built and are not in the first release.
 
-## Documentation
+## Start
 
-- [Overview](https://velofy.co/querion/)
-- [Architecture](https://velofy.co/querion/architecture/)
-- [CLI and web API](https://velofy.co/querion/cli-and-api/)
-- [Configuration reference](https://velofy.co/querion/configuration/)
-- [Connecting data sources](https://velofy.co/querion/data-sources/)
-- [Usage examples](https://velofy.co/querion/examples/)
-- [How it works](https://velofy.co/querion/how-it-works/)
-- [Installation](https://velofy.co/querion/installation/)
-- [Quickstart](https://velofy.co/querion/quickstart/)
-- [Safety model](https://velofy.co/querion/safety-model/)
-- [Project status](https://velofy.co/querion/status/)
-- [Troubleshooting](https://velofy.co/querion/troubleshooting/)
+- [Documentation](https://querion.velofy.co/docs/): Install Querion, connect your data, and put it where your people already talk. Each page is short and can be read on its own.
+- [Installation](https://querion.velofy.co/docs/installation/): One line on a Mac or a Linux computer. Try it on a made-up company first, then connect your own.
+- [Your first question](https://querion.velofy.co/docs/first-question/): What comes back when you ask, how to check it, and how to ask so that you get what you mean.
+- [Questions people ask](https://querion.velofy.co/docs/questions/): Short answers about cost, privacy, accuracy and what Querion can’t do.
+
+## Your data
+
+- [Data sources](https://querion.velofy.co/docs/sources/): Databases, files, business apps and web APIs. Each one gets a login that can only read, and each says how it was tested.
+- [Teach it your words](https://querion.velofy.co/docs/words/): What does revenue mean here? Write it down once, and every answer uses it.
+- [Settings](https://querion.velofy.co/docs/settings/): One file, querion.yaml. Every setting has a sensible value, so most companies write about twenty lines.
+
+## Where you ask
+
+- [Slack](https://querion.velofy.co/docs/slack/): Ask in a direct message or mention Querion in a channel. It needs no public address, so it can run on a computer in your office.
+- [Telegram](https://querion.velofy.co/docs/telegram/): The quickest app to set up: one message to BotFather and one token. Charts and tables come inside the message.
+- [WhatsApp](https://querion.velofy.co/docs/whatsapp/): Querion answers on a WhatsApp Business number that your company owns. Read Meta’s rule first.
+- [Microsoft Teams](https://querion.velofy.co/docs/teams/): Querion as an app in your Microsoft 365 tenant, for chats and channels.
+- [Discord](https://querion.velofy.co/docs/discord/): For teams and communities that live in Discord. No public address needed.
+- [iMessage](https://querion.velofy.co/docs/imessage/): Text Querion like a colleague. The number comes from Chert, which connects software to iMessage.
+- [FaceTime](https://querion.velofy.co/docs/facetime/): Soon you can call your data and see the chart while you talk. This is how it will work.
+
+## What it makes
+
+- [Charts, slides and files](https://querion.velofy.co/docs/outputs/): Ask for the thing you have to hand over. The numbers in it are the ones that were checked.
+- [Schedules and alerts](https://querion.velofy.co/docs/schedules/): A report every Monday at 9, or a message when a number leaves its normal range.
+- [Querion and Fastdive](https://querion.velofy.co/docs/fastdive/): Querion finds the number. Fastdive, our voice companion for the Mac, opens the deck and puts it in.
+
+## Running it
+
+- [People and roles](https://querion.velofy.co/docs/people/): Who may ask, and what each person may see. The model never hears about the rest.
+- [Safety](https://querion.velofy.co/docs/safety/): Querion only reads. This page says what enforces that, what leaves your network, and what it can’t protect you from.
+- [On a server](https://querion.velofy.co/docs/server/): Any computer that stays on: an office Mac, a small Linux server, or your own cloud. One process runs everything.
+- [Command line and API](https://querion.velofy.co/docs/command-line/): Every command, how to ask from a script, and how another agent can use Querion.
+- [Test results](https://querion.velofy.co/docs/test-results/): How we test Querion, what came out, and which parts have only met a stand-in so far.
+- [Pictures](https://querion.velofy.co/docs/pictures/): In the old stories, people brought their questions to a Sibyl. Each page here has a different one.
 
 ## Source
 

@@ -1,0 +1,68 @@
+/* The documentation, the changelog and the page for a wrong address. site.css holds the colours and the type. */
+.inner .top{max-width:none;color:var(--gink)}.inner .top .mark .dot{fill:var(--gold)}.inner .top :focus-visible{outline-color:var(--gold)}
+.inner{background:linear-gradient(var(--ground),var(--ground)) 0 0/100% 84px no-repeat var(--paper)}
+
+/* The crown of each page: its name, and a Sibyl of its own printed beside it */
+.crown{position:relative;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);background:var(--ground);color:var(--gink);overflow:clip}
+.crown .wrap{max-width:none;display:grid;align-items:end;min-height:clamp(270px,25vw,430px);padding-block:clamp(30px,4vw,64px) clamp(30px,3vw,52px)}
+.crown h1{font-size:clamp(64px,7.4vw,132px);line-height:.84;letter-spacing:-.016em;margin-left:-.02em}
+.crown .lede{max-width:33em;margin-top:22px;font-size:clamp(18px,1.4vw,21px);line-height:1.45;color:var(--gink)}
+.print{position:relative;min-height:240px;color:var(--gold)}.print canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.book{display:grid;grid-template-columns:236px minmax(0,720px) minmax(150px,200px);justify-content:space-between;gap:0 clamp(32px,4vw,72px);padding-top:clamp(36px,4vw,64px)}
+.side{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;max-height:100vh;margin-top:-24px;padding-top:24px}
+.side .found{width:min(560px,calc(100vw - 2*var(--gut)));position:fixed;left:auto;top:auto}
+.side nav{min-height:0;margin:16px -8px 0 -6px;padding:0 8px 40px 6px;overflow-y:auto;scrollbar-width:thin}.side nav h2,.toc h2{margin:22px 0 5px;font:400 26px/1 var(--font-tall);letter-spacing:0}
+.side nav>:first-child h2{margin-top:8px}
+.side nav a{display:flex;align-items:center;min-height:34px;font-size:16.5px;line-height:1.3;color:var(--muted);text-decoration:none}
+.side nav a:hover{color:var(--ink);text-decoration:underline}.side nav a[aria-current]{color:var(--ink);font-weight:650;box-shadow:inset 0 -2px var(--accent);width:fit-content}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;scrollbar-width:none;padding-bottom:40px}
+.toc h2{margin-top:6px}.toc a{display:block;padding:5px 0;font-size:16px;line-height:1.35;color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);text-decoration:underline}
+.toc a.here{color:var(--ink);font-weight:600}
+
+/* The text itself */
+article{min-width:0}
+article>*+*{margin-top:20px}
+article h2{margin-top:clamp(56px,5vw,80px);font-size:clamp(40px,3.5vw,54px);line-height:.95;letter-spacing:-.008em}
+article h3{margin-top:38px;font:650 20px/1.35 var(--font-text)}article h2+*{margin-top:16px}article h3+*{margin-top:8px}
+article>h2:first-child,article>h3:first-child{margin-top:0}
+.at{margin-left:.3em;color:var(--muted);text-decoration:none;opacity:0;font:400 .55em/1 var(--font-mono);vertical-align:.3em}:is(h2,h3):hover .at,.at:focus-visible{opacity:1}
+article ul,article ol{display:grid;gap:9px;padding-left:24px}article ul{list-style:none;padding-left:22px}article ul>li{position:relative}article ul>li::before{content:"";position:absolute;left:-21px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--mark)}
+article ol{list-style:decimal;padding-left:28px}article ol>li{padding-left:6px}article ol>li::marker{font-weight:650;color:var(--accent)}
+article li>*+*{margin-top:12px}article li>:is(ul,ol){margin-top:9px}
+article :not(pre)>code{padding:.12em .36em;background:var(--panel);overflow-wrap:anywhere}
+article th code,article td code{white-space:nowrap}
+.block{position:relative;background:var(--ground);color:var(--gink)}
+.block figcaption{padding:12px 20px 0;font-size:16px;color:var(--gmuted)}
+.block pre{padding:18px 20px 20px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--grule) transparent;font-size:15px;line-height:1.65;tab-size:2}.block code{font-size:inherit}
+.block :focus-visible,.block pre:focus-visible{outline-color:var(--gold);outline-offset:-3px}.block ::selection{background:var(--gold);color:var(--black)}
+.take{position:absolute;right:0;top:0;min-width:66px;min-height:44px;padding:0 14px;border:0;background:var(--ground);color:var(--gold);font-size:15px;font-weight:550}.take:hover{background:var(--gold);color:var(--black)}
+.block:has(.take) pre{padding-right:84px}
+.mind{padding:18px 22px 20px;background:var(--panel)}.mind>*+*{margin-top:10px}.mind p:first-child b:first-child,.mind p:first-child strong:first-child{display:block}
+article strong{font-weight:650}
+th{padding:0 18px 9px 0;border-bottom:2px solid var(--ink);font-weight:650;vertical-align:bottom}td{padding:11px 18px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}th:last-child,td:last-child{padding-right:0}
+.tbl{padding-bottom:4px}.tbl td{min-width:8.5em}
+article hr{border:0;border-top:1px solid var(--rule);margin-block:40px}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:clamp(64px,6vw,96px);padding-top:22px;border-top:2px solid var(--ink)}
+.turn a{display:block;font:300 clamp(32px,2.7vw,44px)/.95 var(--font-tall);text-decoration:none}.turn a:hover{color:var(--accent)}.turn span{display:block;margin-bottom:7px;font:400 16px/1.4 var(--font-text);color:var(--muted)}.turn [rel=next]{text-align:right}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;margin-top:36px;font-size:16px;color:var(--muted)}.end a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}.end span{padding-top:10px;max-width:30em}
+
+/* The first page of the documentation is a list of all of them */
+.all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px clamp(24px,3vw,48px)}.all .g{margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--ink);font:300 36px/1 var(--font-tall)}.all ul{display:block;padding:0}.all li::before{display:none}
+.all a{display:flex;align-items:center;min-height:42px;text-decoration:none}.all a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+
+/* The changelog and the wrong address: one column, no lists beside it */
+.apart{display:block}.apart article{max-width:760px}
+
+@media(max-width:1240px){.book{grid-template-columns:220px minmax(0,1fr)}.toc{display:none}}
+@media(max-width:900px){
+  .book{display:block}.side{display:none}
+  .crown{grid-template-columns:minmax(0,1fr)}.crown .wrap{min-height:0;padding-block:28px 26px}.print{min-height:0;height:min(58vw,420px)}
+}
+@media(max-width:760px){
+  .inner{background-size:100% 68px}article :not(pre)>code{font-size:.84em}.block{margin-inline:calc(-1*var(--gut))}.block pre{padding-inline:var(--gut);font-size:14px}.block figcaption{padding-inline:var(--gut)}
+  .at{display:none}.all{grid-template-columns:minmax(0,1fr)}.turn{grid-template-columns:minmax(0,1fr)}.turn [rel=next]{text-align:left}
+  .tbl td{min-width:5.4em}table{font-size:16px}th,td{padding-right:14px}
+  .tbl{margin-right:calc(-1*var(--gut));padding-right:var(--gut)}
+}
+@media print{.side,.toc,.turn,.foot,.top,.take,.print{display:none}.crown,.block{background:none;color:inherit}}

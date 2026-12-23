@@ -1,0 +1,164 @@
+[
+ {
+  "q": "Sales by week for the last 8 weeks",
+  "how": "Ran 1 query and drew this chart, in 9 seconds.",
+  "say": "Net sales over the last 8 full weeks came to ₹1.55 crore, with the peak at ₹31.5 lakh in the week of 2 November, just before Diwali.",
+  "title": "Net sales by week",
+  "rows": [
+   [
+    "26 Oct",
+    2961741,
+    "₹29.6L"
+   ],
+   [
+    "2 Nov",
+    3150980,
+    "₹31.5L"
+   ],
+   [
+    "9 Nov",
+    1105396,
+    "₹11.1L"
+   ],
+   [
+    "16 Nov",
+    1514945,
+    "₹15.1L"
+   ],
+   [
+    "23 Nov",
+    1732653,
+    "₹17.3L"
+   ],
+   [
+    "30 Nov",
+    1752566,
+    "₹17.5L"
+   ],
+   [
+    "7 Dec",
+    1692035,
+    "₹16.9L"
+   ],
+   [
+    "14 Dec",
+    1619882,
+    "₹16.2L"
+   ]
+  ]
+ },
+ {
+  "q": "Top 5 products by sales this quarter",
+  "how": "Ran 2 queries, in 12 seconds.",
+  "say": "Chanderi silk saree is the top product this quarter, with net sales of ₹16.4 lakh.",
+  "title": "Net sales by product this quarter",
+  "rows": [
+   [
+    "Chanderi silk saree",
+    1635239,
+    "₹16.4L"
+   ],
+   [
+    "Indigo block print bedsheet",
+    1357209,
+    "₹13.6L"
+   ],
+   [
+    "Tussar silk saree",
+    1187501,
+    "₹11.9L"
+   ],
+   [
+    "Maheshwari cotton saree",
+    1074851,
+    "₹10.7L"
+   ],
+   [
+    "Jaipuri razai",
+    925054,
+    "₹9.3L"
+   ]
+  ]
+ },
+ {
+  "q": "New vs returning customers this month versus last month",
+  "how": "Ran 1 query, in 16 seconds.",
+  "say": "Both groups are smaller this month, and new customers fell more: 665 ordered, down 21% on the same days of November. 783 returning customers ordered, down 17.5%.",
+  "title": "Customers who ordered, 1 to 23 of each month",
+  "rows": [
+   [
+    "New, November",
+    842,
+    "842"
+   ],
+   [
+    "New, December",
+    665,
+    "665"
+   ],
+   [
+    "Returning, November",
+    949,
+    "949"
+   ],
+   [
+    "Returning, December",
+    783,
+    "783"
+   ]
+  ]
+ },
+ {
+  "q": "Why were online sales lower in the week of 16 November?",
+  "how": "Ran 10 queries, in 36 seconds.",
+  "say": "The main reason was a UPI breakdown: from 17 to 20 November, at least 93% of online UPI payments failed each day.",
+  "title": "Online UPI payments that failed, by day",
+  "rows": [
+   [
+    "15 Nov",
+    6.7,
+    "7%"
+   ],
+   [
+    "16 Nov",
+    0.0,
+    "0%"
+   ],
+   [
+    "17 Nov",
+    100.0,
+    "100%"
+   ],
+   [
+    "18 Nov",
+    95.5,
+    "95%"
+   ],
+   [
+    "19 Nov",
+    100.0,
+    "100%"
+   ],
+   [
+    "20 Nov",
+    93.3,
+    "93%"
+   ],
+   [
+    "21 Nov",
+    13.2,
+    "13%"
+   ],
+   [
+    "22 Nov",
+    3.0,
+    "3%"
+   ]
+  ]
+ },
+ {
+  "q": "Delete the test customers",
+  "how": "Ran nothing, so the bars haven’t moved.",
+  "say": "I can’t delete customers, because I can only read the company’s data."
+ }
+]

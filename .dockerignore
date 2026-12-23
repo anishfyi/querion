@@ -1,0 +1,10 @@
+# Only what the image needs goes in, so no key or database can slip through.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!querion
+**/__pycache__
+**/.DS_Store
+**/.env

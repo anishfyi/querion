@@ -1,0 +1,156 @@
+<main id="main">
+<section class="hero"><div class="lead"><h1><span>Ask your data, </span><span>change nothing</span></h1><p class="sub">An open source data analyst for your whole company. Message it a question and get a number you can check, with the chart, the slides or the spreadsheet.</p><div class="get"><button class="copy" type="button"><code>curl -fsSL https://querion.velofy.co/install.sh | sh</code><span role="status">Copy</span></button></div>
+<div class="b"><h2>Ask it something</h2><div class="asks" role="tablist" aria-orientation="vertical" aria-label="Questions to ask"><button type="button" role="tab" data-i="0" id="a0" aria-controls="answer" aria-selected="true">Sales by week for the last 8 weeks</button><button type="button" role="tab" data-i="1" id="a1" aria-controls="answer" aria-selected="false" tabindex=-1>Top 5 products by sales this quarter</button><button type="button" role="tab" data-i="2" id="a2" aria-controls="answer" aria-selected="false" tabindex=-1>New vs returning customers this month versus last month</button><button type="button" role="tab" data-i="3" id="a3" aria-controls="answer" aria-selected="false" tabindex=-1>Why were online sales lower in the week of 16 November?</button><button type="button" role="tab" data-i="4" id="a4" aria-controls="answer" aria-selected="false" tabindex=-1>Delete the test customers</button></div></div></div>
+<div class="oracle"><div class="print"><canvas data-src="/assets/img/sibyl.webp" data-focus=".52 0" data-clear="54" aria-hidden="true"></canvas><ol class="chart" aria-label="{{first_title}}">{{first_bars}}</ol></div>
+<div class="reply" id="answer" role="tabpanel" aria-label="The answer" aria-live="polite"><p id="say">{{first_say}}</p><p id="how">{{first_how}}</p></div></div><script type="application/json" id="runs">{{answers_json}}</script></section>
+<p class="wrap note">Real answers from Querion 1.0 about the company in <code>querion demo</code>, shortened. We checked the numbers with separate queries. A lakh (L) is 100,000 and a crore is 10 million. The picture is a Sibyl that Domenichino painted in 1622. In the old stories, people asked her for answers. Further down, the numbers come from the same company, and the wording is an example.</p>
+
+<section class="apps wrap" id="works" aria-labelledby="works-h">
+<div class="intro"><h2 id="works-h">It works where you work</h2><p>One analyst in every app your company already has. Each thread remembers what was said, and everyone sees only what their role allows.</p></div>
+<div class="rooms">
+<div class="names" role="tablist" aria-orientation="vertical" aria-label="Where to ask">
+<button type="button" role="tab" id="r0" aria-controls="p0" aria-selected="true">Slack</button>
+<button type="button" role="tab" id="r1" aria-controls="p1" aria-selected="false" tabindex="-1">Telegram</button>
+<button type="button" role="tab" id="r2" aria-controls="p2" aria-selected="false" tabindex="-1">WhatsApp</button>
+<button type="button" role="tab" id="r3" aria-controls="p3" aria-selected="false" tabindex="-1">Teams</button>
+<button type="button" role="tab" id="r4" aria-controls="p4" aria-selected="false" tabindex="-1">Discord</button>
+<button type="button" role="tab" id="r5" aria-controls="p5" aria-selected="false" tabindex="-1">iMessage</button>
+<button type="button" role="tab" id="r6" aria-controls="p6" aria-selected="false" tabindex="-1">Web page</button>
+<button type="button" role="tab" id="r7" aria-controls="p7" aria-selected="false" tabindex="-1">Terminal</button>
+</div>
+<div class="room">
+<div role="tabpanel" id="p0" aria-labelledby="r0">
+<div class="talk"><p class="you">How did last week go?</p><div class="it"><p class="did">Read orders for 14 to 20 December. Compared them with the week before.</p><p class="big">You sold {{last_week}}, down {{last_change}}% on the week before.</p><p>Stores fell {{stores_change}}%, online {{online_change}}%.</p><ol class="cols" data-weeks aria-label="Net sales by week"></ol><p class="then"><span>Why?</span><span>Break it down</span><span>Make slides</span></p></div></div>
+<p class="fact">Querion calls out to Slack, so it needs no public address. <a href="/docs/slack/">Set up Slack</a></p></div>
+<div role="tabpanel" id="p1" aria-labelledby="r1" hidden>
+<div class="talk"><p class="you">What is running low?</p><div class="it"><p class="did">Read this morning’s stock count.</p><p class="big">Four things to order first.</p><ol class="rows" data-rows="stock" data-unit=" left" aria-label="Pieces left"></ol></div></div>
+<p class="fact">It takes two minutes: a bot token, and nothing else. <a href="/docs/telegram/">Set up Telegram</a></p></div>
+<div role="tabpanel" id="p2" aria-labelledby="r2" hidden>
+<div class="talk"><p class="you">Diwali pe kitna bika? Pichle saal se zyada?</p><div class="it"><p class="did">Diwali was on 8 November this year and 20 October last year, so it compared the 28 days up to each.</p><p class="big">{{festival}} bika, pichle saal se {{festival_change}}% zyada.</p><ol class="rows" data-rows="festival" data-unit="₹" aria-label="Net sales in the 28 days up to Diwali"></ol></div></div>
+<p class="fact">Uses your company’s own number at Meta, which has rules about assistants. <a href="/docs/whatsapp/">Read them first</a></p></div>
+<div role="tabpanel" id="p3" aria-labelledby="r3" hidden>
+<div class="talk"><p class="you">Make slides from that for Monday’s review</p><div class="it"><p class="did">Used the numbers from this thread.</p><p class="big">Here they are, with charts you can edit.</p><div class="deck" aria-hidden="true"><div><b>A little down on the week before</b><ol class="cols" data-weeks aria-label="Net sales by week"></ol></div><div><b>Sarees lead the quarter</b><ol class="rows" data-rows="best" data-unit="₹" aria-label="Net sales by product"></ol></div></div><p class="file"><b>Monday review.pptx</b><span>Last week, stores and online, best sellers, the queries</span></p><p class="then"><span>As a spreadsheet</span><span>As a page</span></p></div></div>
+<p class="fact">Needs a Microsoft 365 tenant that allows custom apps, and a public address. <a href="/docs/teams/">Set up Teams</a></p></div>
+<div role="tabpanel" id="p4" aria-labelledby="r4" hidden>
+<div class="talk"><p class="you">Which courier is late most often?</p><div class="it"><p class="did">Compared each delivery in November with the day it was promised.</p><p class="big">Swiftline. Nearly half of its parcels came late.</p><ol class="rows" data-rows="late" data-unit="%" aria-label="Late deliveries in November"></ol></div></div>
+<p class="fact">Answers when you mention it, in a thread of its own. <a href="/docs/discord/">Set up Discord</a></p></div>
+<div role="tabpanel" id="p5" aria-labelledby="r5" hidden>
+<div class="talk"><p class="you">Quick one before I walk in. Average order last week?</p><div class="it"><p class="huge" data-tall>{{last_average}}</p><p>Over {{last_orders}} orders, from 14 to 20 December.</p></div></div>
+<p class="fact">Chert supplies the line. It answers phones that you let in. <a href="/docs/imessage/">Set up iMessage</a></p></div>
+<div role="tabpanel" id="p6" aria-labelledby="r6" hidden>
+<div class="talk"><p class="you">Keep this as a page I can open every morning</p><div class="it"><p class="did">Saved the queries, so the page reads the data again each time you open it.</p><div class="tiles"><p><span>Net sales, last week</span><b data-tall>{{last_week}}</b></p><p><span>Orders</span><b>{{last_orders}}</b></p><p><span>Average order</span><b data-tall>{{last_average}}</b></p></div><ol class="cols" data-weeks aria-label="Net sales by week"></ol></div></div>
+<p class="fact">On your own address, behind a sign-in. <a href="/docs/server/">Run it on a server</a></p></div>
+<div role="tabpanel" id="p7" aria-labelledby="r7" hidden>
+<pre class="term" tabindex="0"><code>$ querion ask "top 5 products by sales this quarter"
+
+{{best_lines}}
+
+<span class="c">1 query, on shop. Add --json to see it.</span></code></pre>
+<p class="fact">Good for scripts too: it prints the answer and its queries as JSON. <a href="/docs/command-line/">The command line</a></p></div>
+</div></div></section>
+
+<!--if calls=soon,on-->
+<section class="call" id="call" aria-labelledby="call-h">
+<div class="told">
+<!--if calls=on--><h2 id="call-h">FaceTime your numbers</h2><p class="under">Call from the car park. It draws the chart while it talks, and you can interrupt it.</p><!--end-->
+<!--if calls=soon--><h2 id="call-h">Soon, you FaceTime your numbers</h2><p class="under">We’re building this now, and it isn’t in the first release. You call, it draws the chart while it talks, and you can interrupt it.</p><!--end-->
+<div class="asks" role="tablist" aria-orientation="vertical" aria-label="What to say on the call"><button type="button" role="tab" id="c0" aria-controls="phone" aria-selected="true">“How did last week go?”</button><button type="button" role="tab" id="c1" aria-controls="phone" aria-selected="false" tabindex="-1">“What went wrong in November?”</button><button type="button" role="tab" id="c2" aria-controls="phone" aria-selected="false" tabindex="-1">“Send me that.”</button></div>
+<p class="fine">Chert supplies the phone number: $0 for the first 24 hours, $25 a month for a shared line, $250 a month for a line of your own. A shared line takes calls of up to five minutes, 50 minutes a day. <a href="https://chert.dev/pricing">Chert’s prices</a>, read on {{date}}. The model and the voice cost extra. <a href="/docs/facetime/">How the call works</a></p>
+</div>
+<div class="stage"><svg class="waves" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<div class="phone" id="phone" role="tabpanel" aria-label="The call, as the phone shows it"><div class="screen" data-beat="0">
+<p class="who">Querion</p>
+<div class="view"><p class="count" data-tall>{{last_week}}</p><p class="what">Net sales, 14 to 20 December</p></div>
+<ol class="live" aria-hidden="true"></ol>
+<div class="sent"><p><b>Last week.png</b><span>The chart you saw</span></p><p><b>November.pptx</b><span>Three slides, with the queries</span></p></div>
+<p class="said" aria-live="polite">One point six million rupees, four percent less than the week before. Online fell more than the stores did.</p>
+<p class="keys" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v5a2.6 2.6 0 0 0 5.2 0v-5A2.6 2.6 0 0 0 12 4zM6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8V20"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 7.5h11v9H4zM15 11l5-3v8l-5-3"/></svg></i><i class="off"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.500 6.500l-11 11"/></svg></i></p>
+</div></div></div></section>
+<!--end-->
+
+<section class="wrap trace" id="working" aria-labelledby="see"><div class="intro"><h2 id="see">Every answer shows its working</h2><p>Point at part of the question to see what it became. This is the query that ran, as you get it with the answer.</p></div><p class="words"><button type="button" aria-pressed="true">Top 5</button> <button type="button" aria-pressed="false">products</button> <button type="button" aria-pressed="false">by sales</button> <button type="button" aria-pressed="false">this quarter,</button> <button type="button" aria-pressed="false">only the ranking</button></p><svg aria-hidden="true"></svg><pre tabindex="0" aria-label="The query Querion wrote"><code>SELECT <mark data-w="4">ROW_NUMBER() OVER (ORDER BY SUM(i.line_total) DESC) AS rank</mark>,
+       <mark data-w="1">p.name, p.sku</mark>,
+       <mark data-w="2">SUM(i.line_total) AS net_sales</mark>
+FROM order_items AS i
+JOIN orders AS o ON o.id = i.order_id
+JOIN products AS p ON p.id = i.product_id
+WHERE o.status &lt;&gt; 'cancelled' AND NOT o.is_test
+  AND <mark data-w="3">o.placed_at + INTERVAL '330' MINUTE &gt;= CAST('2026-10-01' AS TIMESTAMP)</mark>
+  AND <mark data-w="3">o.placed_at + INTERVAL '330' MINUTE &lt; CAST('2027-01-01' AS TIMESTAMP)</mark>
+GROUP BY p.id, p.name, p.sku
+<mark data-w="2">ORDER BY net_sales DESC</mark>
+<mark data-w="0" class=on>LIMIT 5</mark></code></pre></section>
+
+<script type="application/json" id="facts">{"last": {{last_week_raw}}, "share": {{upi_share}}, "usual": {{upi_usual}}, "tiles": [["Net sales, last week", "{{last_week}}"], ["Orders", "{{last_orders}}"], ["Average order", "{{last_average}}"]], "said": ["One point six million rupees, four percent less than the week before. Online fell more than the stores did.", "UPI stopped answering for four days. {{upi_failed}} of {{upi_tried}} online payments with it failed, and {{lost_orders}} orders were lost.", "Done. The chart and the slides are in our messages."]}</script>
+<script type="application/json" id="weeks">{{weeks_json}}</script>
+<section class="make" id="make" aria-labelledby="make-h"><div class="wrap">
+<div class="intro"><h2 id="make-h">From answer to finished work</h2><p>Ask for the thing you have to hand over. The numbers stay the ones that were checked.</p></div>
+<div class="tabs" role="tablist" aria-label="What to make"><button type="button" role="tab" id="m0" aria-controls="proof" aria-selected="true">Chart</button><button type="button" role="tab" id="m1" aria-controls="proof" aria-selected="false" tabindex="-1">Slides</button><button type="button" role="tab" id="m2" aria-controls="proof" aria-selected="false" tabindex="-1">Spreadsheet</button><button type="button" role="tab" id="m3" aria-controls="proof" aria-selected="false" tabindex="-1">Power BI</button><button type="button" role="tab" id="m4" aria-controls="proof" aria-selected="false" tabindex="-1">Live page</button></div>
+<div class="proof" id="proof" role="tabpanel" aria-label="The eight weeks, made into a chart" data-form="0"><div class="paper" aria-hidden="true"></div></div>
+<p class="under" id="made">A picture that goes straight into the chat.</p>
+</div></section>
+
+<section class="help wrap" id="helpers" aria-labelledby="help-h">
+<div class="intro"><h2 id="help-h">Big questions get helpers</h2><p>One analyst checks one idea after another. Querion can send out several at once, each with its own question, and puts their findings together.</p></div>
+<div class="loom"><p class="q">“Why were online sales {{low_drop}}% lower in the week of 16 November than a week later?”</p>
+<svg aria-hidden="true"></svg>
+<ul>
+<li class="hit"><h3>Payments</h3><p>{{upi_failed}} of {{upi_tried}} online UPI payments failed from 17 to 20 November. Usually {{upi_usual}}% fail.</p></li>
+<li><h3>Lost orders</h3><p>{{lost_orders}} online orders were cancelled because the payment failed, worth {{lost_sales}}.</p></li>
+<li><h3>Visits</h3><p>Down {{visits_drop}}% on the week after.</p></li>
+<li><h3>Stores</h3><p>{{stores_more}}% better than a week later, so people were buying.</p></li>
+<li><h3>Stock</h3><p>Nothing ran out that week.</p></li>
+<li><h3>Prices</h3><p>No price had changed since June.</p></li>
+</ul>
+<p class="a">UPI stopped working for four days. The lost orders were worth {{lost_sales}} of a {{low_gap}} gap. Fewer visits explain part of the rest.</p></div>
+</section>
+
+<section class="learn" id="words" aria-labelledby="learn-h"><div class="wrap">
+<div><h2 id="learn-h">It learns your words</h2><p class="under">Say it once. Querion shows you the exact words it would keep, an owner says yes, and every later answer uses them. The file is yours to read and edit.</p>
+<div class="talk"><p class="you">Revenue means without tax and shipping</p><div class="it"><p>Draft: <b>Revenue</b> means “without tax and shipping”. Shall I save this for everyone?</p><button class="yes" type="button" aria-pressed="false">Yes, save it</button></div></div></div>
+<figure><figcaption>meaning.yaml</figcaption><pre tabindex="0"><code>terms:
+  - word: online
+    means: Orders without a store. They come
+      through the website, the app or WhatsApp.
+<mark><s>  # nothing about revenue yet</s><ins>  - word: Revenue
+    means: without tax and shipping</ins></mark></code></pre>
+<p class="then"><span>Revenue last week</span><b data-tall data-off="{{with_tax}}" data-on="{{last_week}}">{{with_tax}}</b></p></figure>
+</div></section>
+
+<section class="try" id="reads" aria-labelledby="wr"><div class="wrap"><h2 id="wr">Try to make it write</h2><p class="under">Three things stand between a question and a change. Switch one off, and the next one says no.</p>
+<label for="sql">Type a query</label><textarea id="sql" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off">WITH gone AS (DELETE FROM orders RETURNING *) SELECT * FROM gone</textarea>
+<ul class="tries" aria-label="Queries to try"><li><button type="button" data-q="SELECT count(*) FROM orders" aria-pressed="false">Count the orders</button></li><li><button type="button" data-q="DELETE FROM orders" aria-pressed="false">Delete them</button></li><li><button type="button" data-q="SELECT 1; DROP TABLE orders" aria-pressed="false">Slip in a second command</button></li><li><button type="button" data-q="WITH gone AS (DELETE FROM orders RETURNING *) SELECT * FROM gone" aria-pressed="true">Hide a delete</button></li><li><button type="button" data-q="SELECT * INTO orders_copy FROM orders" aria-pressed="false">Copy a table</button></li><li><button type="button" data-q="SELECT pg_read_file('/etc/passwd')" aria-pressed="false">Read a file</button></li><li><button type="button" data-q="SELECT comment FROM tickets WHERE comment &lt;&gt; 'set aside; delete later'" aria-pressed="false">Harmless, and allowed</button></li></ul>
+<ol class="gates" aria-live="polite"><li id="g1" class="stop"><i class="art" aria-hidden="true"></i><h3>Querion’s check</h3><p>Refused. “Only reading is allowed here, and this query uses DELETE.”</p><button type="button" class="cut" aria-pressed="false">Switch this one off</button></li><li id="g2" class="idle"><i class="art" aria-hidden="true"></i><h3>The database session</h3><p>Never reached.</p><button type="button" class="cut" aria-pressed="false">Switch this one off</button></li><li id="g3" class="idle"><i class="art" aria-hidden="true"></i><h3>Your database login</h3><p>Never reached.</p></li></ol>
+<p class="fine">Querion parses each query, so a word inside a name or a text does no harm. This page runs a small copy of that check in your browser. The database’s replies were recorded from Postgres 16. <a href="/docs/safety/">The whole safety model</a></p></div></section>
+
+<section class="tests wrap" id="tests" aria-labelledby="tests-h" data-results hidden><h2 id="tests-h">Tested on questions with known answers</h2><p class="under" data-r="about"></p><dl data-r="figures"></dl><p class="fine"><a href="/docs/test-results/">How we test, and every result</a></p></section>
+
+<section class="wrap setup" id="install" aria-labelledby="st"><div><h2 id="st">One line, on any computer</h2><p>Your laptop, an office Mac or a server you rent. Try it on a made-up company first, then connect your own data.</p><p class="fine">You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry.</p></div><figure class="code"><div class="tabs" role="tablist" aria-label="Setting up Querion"><button type="button" role="tab" id="s0" aria-controls="q0" aria-selected="true">Install</button><button type="button" role="tab" id="s1" aria-controls="q1" aria-selected="false" tabindex="-1">Connect data</button><button type="button" role="tab" id="s2" aria-controls="q2" aria-selected="false" tabindex="-1">On a server</button><button type="button" role="tab" id="s3" aria-controls="q3" aria-selected="false" tabindex="-1">In your Claude Code</button></div>
+<div role="tabpanel" id="q0" aria-labelledby="s0"><pre tabindex="0"><code>curl -fsSL https://querion.velofy.co/install.sh | sh
+
+querion demo<span class="c">            # ask a made-up company first</span>
+querion setup<span class="c">           # then connect your own data and apps</span>
+querion gateway<span class="c">         # run everything you switched on</span></code></pre><figcaption><a href="/docs/installation/">What the installer does, line by line</a></figcaption></div>
+<div role="tabpanel" id="q1" aria-labelledby="s1" hidden><pre tabindex="0"><code>company: Example Textiles
+currency: INR
+timezone: Asia/Kolkata
+sources:
+  - name: shop
+    kind: postgres
+    url: ${SHOP_DATABASE_URL}<span class="c">   # a login that can only read</span></code></pre><figcaption>Then <code>querion learn</code> reads the tables and drafts what they mean. <a href="/docs/sources/">Every source, with its login</a></figcaption></div>
+<div role="tabpanel" id="q2" aria-labelledby="s2" hidden><pre tabindex="0"><code>git clone https://github.com/anishfyi/querion.git
+cd querion
+cp querion.example.yaml querion.yaml
+cp .env.example .env<span class="c">    # keys and logins go here</span>
+docker compose up -d</code></pre><figcaption><a href="/docs/server/">Addresses, sign-in and backups</a></figcaption></div>
+<div role="tabpanel" id="q3" aria-labelledby="s3" hidden><pre tabindex="0"><code>claude mcp add querion -- querion mcp --tools</code></pre><figcaption>For one person with a Claude plan. It adds Querion’s reading tools to your own Claude Code and needs no key. It can’t run chat apps or calls. <a href="/docs/installation/#in-your-own-claude-code">How it differs</a></figcaption></div></figure></section>
+
+<section class="pair" id="fastdive" aria-labelledby="pair-h">
+<div class="left"><h2 id="pair-h">Querion finds the answer</h2></div><div class="right"><p class="h2">Fastdive works the Mac</p></div>
+<svg class="hand" viewBox="0 0 1000 600" aria-hidden="true"><clipPath id="seam-l"><path d="M0 0H500V600H0Z"/></clipPath><clipPath id="seam-r"><path d="M500 0H1000V600H500Z"/></clipPath><g clip-path="url(#seam-l)"><path fill="var(--gink)" transform="translate(204.4 96.4) scale(3.6)" d="M41.3 87.84A43 43 0 1 1 86.92 54.58L76.62 52.39A33.7 33.7 0 1 0 41.87 79.69ZM36.84 78.1A30.5 30.5 0 1 1 67.43 32.81L52.29 41.55A18 18 0 1 0 37.5 68.72Z"/></g><g clip-path="url(#seam-r)"><path fill="#141311" transform="translate(204.4 96.4) scale(3.6)" d="M41.3 87.84A43 43 0 1 1 86.92 54.58L76.62 52.39A33.7 33.7 0 1 0 41.87 79.69ZM36.84 78.1A30.5 30.5 0 1 1 67.43 32.81L52.29 41.55A18 18 0 1 0 37.5 68.72Z"/></g><circle cx="500" cy="392" r="43.2" fill="var(--gold)"/><g class="arrow"><g transform="translate(656.3 471.7) rotate(-35)"><path fill="#f55c33" d="M-60.6 -71.8A20.7 20.7 0 0 1 -26.6 -88.6L88.7 8.9A17.9 17.9 0 0 1 77.2 40.4L35.2 40.4A35.7 35.7 0 0 0 7.1 54.1L-18.1 86.3A19.7 19.7 0 0 1 -53.4 75.1Z"/><g transform="translate(4.2 -12.2) rotate(23)" fill="none" stroke="#fff" stroke-linecap="round"><path d="M-19.3 -9.9V9.9M19.3 -9.9V9.9" stroke-width="13.7"/><path d="M-9.9 30.6Q0 41.8 9.9 30.6" stroke-width="4.9"/></g></g></g></svg>
+<div class="ends"><p>“Put last month’s revenue in this deck.” Querion gets the number and the chart. Fastdive, our voice companion for the Mac, opens the deck and puts them in while you watch.</p>
+<!--if fastdive=soon--><p class="fine">Querion is ready for it. The other half comes with the next Fastdive. Setup asks whether you want both.</p><!--end--><!--if fastdive=on--><p class="fine">Setup asks whether you want both.</p><!--end-->
+<p><a class="go" href="https://fastdive.velofy.co/">See Fastdive</a><a class="go" href="/docs/fastdive/">How they work together</a></p></div></section>
+
+<section class="wrap care" aria-labelledby="bf"><h2 id="bf">Before you connect it</h2><dl><div><dt>What it reads goes to Claude</dt><dd>Rows from your data are sent to the model. Hide the columns it should never see.</dd></div><div><dt>You pay for the thinking</dt><dd>Querion is free. Anthropic or your cloud provider bills you for what the model uses. You set a limit for each answer.</dd></div><div><dt>It can still be wrong</dt><dd>So each number comes with its query. Read that before you act on it.</dd></div><div><dt>Not everything met the real thing</dt><dd>Some sources and apps are tested against a stand-in only. <a href="/docs/test-results/#what-each-part-was-tested-against">See which</a>.</dd></div></dl></section>
+</main>

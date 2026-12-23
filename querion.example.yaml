@@ -1,47 +1,69 @@
-# Querion configuration. Copy to querion.yaml and edit.
-# Any ${VAR} is read from the environment (or a .env file), so secrets never
-# live in this file.
+# Settings for Querion. `querion setup` writes this file for you.
+# Every setting: https://querion.velofy.co/docs/settings/
+# ${NAME} comes from the .env file beside this one, so no secret stands here.
 
-company: "Acme Inc"
+company: Example Textiles
+about: |
+  We sell sarees, kurtas and quilts online and in eight stores.
+  The busy weeks are the ones before Diwali.
+currency: "₹"
+timezone: Asia/Kolkata
+year_starts: 4                      # the financial year begins in April
 
-# Claude Code CLI model alias. Opus is recommended for the deepest reasoning.
-model: opus
-# claude_bin: /usr/local/bin/claude   # only if `claude` is not on PATH
+brain:
+  model: claude-opus-5-6            # claude-sonnet-5-6 is about twice as fast and costs less than half
+  # provider: bedrock               # or vertex, foundry
 
-database:
-  # Point this at a READ-ONLY Postgres role. Querion enforces read-only on top.
-  dsn: ${QUERION_DATABASE_DSN}
-  statement_timeout_ms: 15000
-  row_cap: 500
-  # Optional: a curated schema markdown file. If omitted, Querion introspects
-  # the live database (read-only) on startup.
-  # schema_doc: docs/schema.md
-
-# Read-only HTTP APIs the analyst may GET from. Add one block per platform.
-# Just add the key/secret to the environment and describe the API in `docs`.
 sources:
-  - name: example
-    base_url: https://api.example.com
-    # "Header-Name: value"; the value may interpolate a secret.
-    auth_header: "Authorization: Bearer ${EXAMPLE_API_KEY}"
-    # STRONGLY recommended: list the read endpoints you allow. If set, only
-    # matching paths are permitted (default-deny). This is how you stay
-    # read-only on APIs that expose state-changing operations over GET.
-    safe_get:
-      - ^/v1/customers
-      - ^/v1/orders
-      - ^/v1/invoices
-    docs: docs/sources/example.md
-    timeout: 25
+  - name: shop
+    kind: postgres
+    url: ${SHOP_DATABASE_URL}       # a login that can only read
+    about: Orders, customers, products and stock. Loaded every morning at 9.
+
+  # - name: billing
+  #   kind: http
+  #   base_url: https://api.example.com
+  #   auth_header: "Authorization: Bearer ${BILLING_KEY}"
+  #   allow: [/v1/invoices/**]      # nothing else is read
+
+channels:
+  slack:
+    bot_token: ${SLACK_BOT_TOKEN}
+    app_token: ${SLACK_APP_TOKEN}
+    everyone: member                # colleagues need no code
+
+people:
+  roles:
+    member:
+      hide: [shop.customers.phone, shop.customers.email]
+  members:
+    - {name: Asha, role: owner, slack: U0123456789}
+
+schedules:
+  - {ask: "How did last week go?", when: "every Monday at 9:00", to: "slack:#sales"}
 
 limits:
-  daily_per_user: 50          # 0 = unlimited
-  max_steps: 7                # max reasoning steps per question
-  max_directives_per_step: 4  # parallel independent reads per step
+  per_day: 200                      # questions for one person
+  dollars_per_answer: 2
 
-# Optional semantic layer maintained by Trove (github.com/anishfyi/trove).
-# Trove builds a file-based semantic layer as you work; Querion folds it in so
-# it understands your metric definitions and domain vocabulary.
-trove:
-  enabled: false
-  layer_path: .trove/semantic.md
+# The rest has usual values. Take away the # to change one.
+
+# week_starts: monday               # or sunday, saturday
+# language: Hindi                   # when left out, it answers in the language of the question
+
+# web:                              # without these the page opens on this computer only, with a link that works once
+#   address: https://querion.example.com
+#   password: ${QUERION_WEB_PASSWORD}         # yours, under the name owner. Set it with: querion setup --password
+#   host: 0.0.0.0                   # when other computers or a proxy reach it directly
+#   port: 8686
+#   proxies: 127.0.0.1              # the https servers that may say who the visitor is
+#   starters: ["How was last week?", "What sold most this month?"]
+
+# outputs:
+#   numbers: indian                 # 12 lakh. western is 1.2M
+
+# memory:                           # days that something is kept. 0 is for ever
+#   keep_days: 180                  # conversations
+#   keep_log_days: 400              # who asked what
+
+# home: ~/.querion                  # memory, made files and the log. Without it: .querion beside this file
