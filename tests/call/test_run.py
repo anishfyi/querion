@@ -37,7 +37,7 @@ def test_what_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(calls.shutil, "which", lambda name: "/usr/bin/npx")
     assert calls.check(settings(tmp_path)) == []
     server = {"code": CODE, "way": "server", "project_id": "p", "api_key": "k", "webhook_secret": "s"}
-    assert calls.check(settings(tmp_path, server)) == ["Chert takes only a LIVEKIT_URL that starts with wss://."]
+    assert calls.check(settings(tmp_path, server)) == ["Chert takes only a LIVEKIT_URL that starts with wss:// and has no port of its own."]
 
 
 async def test_a_start_that_cant_work_says_why(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

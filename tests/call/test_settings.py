@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from querion.call.settings import lacking, read
+from querion.call.settings import lacking, reachable, read
 from querion.config import ConfigError
 from tests.call.brain import CODE, settings
 
@@ -96,3 +96,9 @@ def test_what_is_lacking(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert lacking(config, read(config)) == []
     config = settings(tmp_path, {"only": "Asha", "code": CODE, "keys": "own"})
     assert [m.split()[0] for m in lacking(config, read(config))] == ["DEEPGRAM_API_KEY", "CARTESIA_API_KEY"]
+
+
+@pytest.mark.parametrize(("url", "good"), [("wss://x.livekit.cloud", True), ("wss://x.example:443", True), ("ws://x.example", False),
+                                           ("wss://x.example:7880", False), ("wss://u:p@x.example", False), ("https://x", False)])
+def test_addresses_that_chert_takes(url: str, good: bool) -> None:
+    assert reachable(url) is good

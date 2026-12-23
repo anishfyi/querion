@@ -57,7 +57,7 @@ def server(folder: Path) -> Any:
     port = free_port()
     settings = {"port": port, "bind_addresses": ["127.0.0.1"], "keys": {KEY: SECRET}, "logging": {"level": "warn"},
                 "rtc": {"udp_port": free_port(socket.SOCK_DGRAM), "tcp_port": free_port(), "node_ip": "127.0.0.1", "use_external_ip": False,
-                        "enable_loopback_candidate": True}}
+                        "enable_loopback_candidate": True, "stun_servers": ["127.0.0.1:9"]}}
     with (folder / "livekit.log").open("w") as log:
         running = subprocess.Popen(["livekit-server", "--config-body", json.dumps(settings)], stdout=log, stderr=log)  # noqa: S607
     try:
@@ -341,6 +341,7 @@ class House:
         for person in self._people:
             await person.leave()
         assert self._running is not None
+        await self.line.leave()
         self._running.cancel()
         await asyncio.gather(self._running, return_exceptions=True)
         await self.line.close()

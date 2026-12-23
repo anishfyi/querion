@@ -11,6 +11,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 from querion.call.studio import SIZES
 from querion.config import Config, ConfigError, Member
@@ -117,11 +118,19 @@ def lacking(config: Config, call: Call) -> list[str]:
         out.append("`call.webhook_secret` is missing. Without it Querion can't tell whether a call was announced by Chert, so it takes none.")
     if call.way == "server" and not (call.api_key and call.project_id):
         out.append("The server way needs `call.project_id` and `call.api_key`, because only Chert can say when the caller is there.")
+    if call.way == "server" and os.environ.get(CLOUD[0]) and not reachable(os.environ[CLOUD[0]]):
+        out.append("Chert takes only a LIVEKIT_URL that starts with wss:// and has no port of its own.")
     if call.keys == "own":
         for company in dict.fromkeys(m.partition("/")[0] for m in (call.hear, call.speak)):
             if not os.environ.get(OWN[company]):
                 out.append(f"{OWN[company]} has no value, and `call.keys: own` needs it.")
     return out
+
+
+def reachable(url: str) -> bool:
+    """Whether Chert's side can connect to this LiveKit address: wss, on the usual port, with no password in it."""
+    at = urlsplit(url)
+    return at.scheme == "wss" and not at.username and not at.fragment and at.port in (None, 443)
 
 
 def _text(value: Any) -> str:

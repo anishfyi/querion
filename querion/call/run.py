@@ -40,9 +40,6 @@ def check(config: Config) -> list[str]:
         if not shutil.which(program):
             out.append("Chert's connector needs Node.js 22.12 or later, 24 or 26. Get one at https://nodejs.org."
                        if program == "npx" else f"There is no program called {program} on this computer.")
-    url = os.environ.get(CLOUD[0], "")
-    if call.way == "server" and url and not (url.startswith("wss://") and "@" not in url):
-        out.append("Chert takes only a LIVEKIT_URL that starts with wss://.")
     return out
 
 

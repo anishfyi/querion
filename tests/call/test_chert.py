@@ -20,7 +20,7 @@ import httpx
 import pytest
 import respx
 
-from querion.call.chert import API, ChertError, Connector, Project, _is_ours, advice, origin
+from querion.call.chert import API, ChertError, Connector, Project, _parent, advice, origin
 from querion.call.line import Line
 from querion.call.settings import read
 from querion.config import ConfigError
@@ -207,12 +207,16 @@ async def test_a_program_from_an_earlier_querion(rig: Rig) -> None:
     other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
     try:
         await until(lambda: rig.starts)
-        note.write_text(json.dumps({"pid": old.pid, "agent": "querion-test"}))
+        note.write_text(json.dumps({"pid": old.pid, "agent": "querion-test", "querion": os.getpid()}))
+        with pytest.raises(ConfigError, match="Another Querion"):       # it still runs, so its line isn't taken away
+            await connector.run()
+        assert old.poll() is None
+        note.write_text(json.dumps({"pid": old.pid, "agent": "querion-test", "querion": 1}))
         async with running(connector):
             await until(connector.up.is_set, 20)
             assert old.wait(5) == 130
         note.write_text(json.dumps({"pid": other.pid, "agent": "querion-test"}))
-        assert not _is_ours(other.pid, "querion-test")
+        assert _parent(old.pid, "querion-test") == _parent(other.pid, "querion-test") == 0
         await connector._end_orphan()
         assert other.poll() is None, "the number now belongs to another program"
     finally:

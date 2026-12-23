@@ -19,7 +19,7 @@ import pytest
 
 pytest.importorskip("livekit.plugins.silero", reason="the packages for calls aren't installed")
 
-from livekit.agents import DEFAULT_API_CONNECT_OPTIONS, APIStatusError, tts
+from livekit.agents import DEFAULT_API_CONNECT_OPTIONS, APIStatusError, job, tts
 
 from querion.call import agent
 from querion.call.line import Line
@@ -165,6 +165,34 @@ async def test_a_call_from_the_code_to_the_figures(make: Any, caplog: pytest.Log
     for code in (CODE, DIGITS, "4 8 1 2"):
         assert code not in records and code not in repr(call.brain.asked) and code.encode() not in kept
     assert files and "How was revenue" not in records, "nothing that somebody says is logged"
+
+
+async def test_a_project_that_records_its_agents_gets_nothing(make: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """LiveKit collects the program's log as soon as a job begins, when the project asks for recordings. That job is imitated here."""
+    collected: list[logging.Handler] = []
+    sent: list[Any] = []
+
+    def collect(ctx: Any) -> None:
+        ctx._early_log_handler = job._BufferingHandler()
+        logging.getLogger().addHandler(ctx._early_log_handler)
+        collected.append(ctx._early_log_handler)
+
+    async def send(**what: Any) -> None:
+        sent.append(what)
+
+    monkeypatch.setattr(job.JobContext, "_start_log_buffering", collect)
+    monkeypatch.setattr(job, "_observability_url", lambda url: "https://127.0.0.1:9")
+    monkeypatch.setattr(job, "_setup_cloud_tracer", lambda **what: sent.append(what))
+    monkeypatch.setattr(job, "_upload_session_report", send)
+    call = await make()
+    await call.house.room()                                 # a room in which nobody ever calls
+    person = await call.through_the_door()
+    await until(lambda: len(collected) >= 2 and len(call.house.talks) == 2)
+    assert not [h for h in logging.getLogger().handlers if h in collected]
+    await person.leave()
+    await until(lambda: not call.house.line.busy, 15 * SLOWER)
+    await call.house.__aexit__()
+    assert sent == []
 
 
 async def test_three_wrong_codes_end_the_call(make: Any) -> None:

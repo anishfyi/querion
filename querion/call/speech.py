@@ -20,6 +20,7 @@ from querion.call import ear
 from querion.call.phrases import hindi
 from querion.call.settings import CLOUD, OWN, VOICE, Call
 from querion.config import ConfigError
+from querion.setup import packages
 
 log = logging.getLogger("querion")
 
@@ -125,7 +126,7 @@ def _plugin(company: str) -> tuple[Any, str]:
     try:
         plugin = importlib.import_module(f"livekit.plugins.{company}")
     except ImportError:
-        raise ConfigError(f"The package for {company} isn't installed. Run: pip install livekit-plugins-{company}") from None
+        raise ConfigError(f"The package for {company} isn't installed. Run: {packages.shown(f'livekit-plugins-{company}')}") from None
     return plugin, os.environ.get(OWN[company], "")
 
 

@@ -211,7 +211,7 @@ class Connector:
         except OSError as exc:
             return "not_started", f"The program can't be started ({type(exc).__name__})."
         with contextlib.suppress(OSError):
-            self._note.write_text(json.dumps({"pid": child.pid, "agent": self.agent}))
+            self._note.write_text(json.dumps({"pid": child.pid, "agent": self.agent, "querion": os.getpid()}))
         assert child.stdout and child.stderr
         reading = [asyncio.create_task(self._read(child.stdout)), asyncio.create_task(self._read(child.stderr))]
         try:
@@ -296,14 +296,18 @@ class Connector:
             pid = int(kept["pid"])
         except (OSError, ValueError, KeyError, TypeError):
             return
+        parent = await asyncio.to_thread(_parent, pid, self.agent) if pid > 1 and kept.get("agent") == self.agent else None
+        if parent and parent == kept.get("querion"):
+            raise ConfigError("Another Querion on this computer already takes the calls of this line. Stop it first, with Ctrl+C in its "
+                              "window or with: querion service off")
         with contextlib.suppress(OSError):
             self._note.unlink()
-        if pid <= 1 or kept.get("agent") != self.agent or not await asyncio.to_thread(_is_ours, pid, self.agent):
+        if not parent:
             return
         log.info("Ending the connector that an earlier Querion left behind")
         _signal(pid, signal.SIGINT)
         for _ in range(int(self.release * 5)):
-            if not await asyncio.to_thread(_is_ours, pid, self.agent):
+            if not await asyncio.to_thread(_parent, pid, self.agent):
                 return
             await asyncio.sleep(0.2)
 
@@ -328,10 +332,11 @@ def _lives(pid: int) -> bool:
     return True
 
 
-def _is_ours(pid: int, agent: str) -> bool:
-    """Whether this process is the connector for this Querion, and not something new under an old number."""
+def _parent(pid: int, agent: str) -> int:
+    """Who started this process, when it is the connector for this Querion. 0 when it is gone or something new under an old number."""
     try:
-        found = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, timeout=5)  # noqa: S603, S607
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return f"--agent {agent}" in found.stdout
+        found = subprocess.run(["ps", "-ww", "-o", "ppid=,command=", "-p", str(pid)], capture_output=True, text=True, timeout=5)  # noqa: S603, S607
+        parent, _, command = found.stdout.strip().partition(" ")
+        return int(parent) if f"--agent {agent} " in f"{command} " else 0
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0

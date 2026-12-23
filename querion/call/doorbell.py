@@ -17,7 +17,6 @@ import re
 import secrets
 from collections import OrderedDict
 from typing import Any
-from urllib.parse import urlsplit
 
 from livekit import api
 from starlette.requests import Request
@@ -44,9 +43,9 @@ def signed(body: bytes, header: str, secret: str) -> bool:
 
 
 class Doorbell:
-    def __init__(self, line: Line, agent: str, project: Project, *, url: str, key: str, secret: str, public: str = "") -> None:
+    def __init__(self, line: Line, agent: str, project: Project, *, url: str, key: str, secret: str) -> None:
         self.line, self.agent, self.project = line, agent, project
-        self.url = public or url                        # what Chert's side connects to
+        self.url = url                                  # Chert's side connects to it too
         self._api = api.LiveKitAPI(re.sub("^ws", "http", url), key, secret)
         self._key, self._secret = key, secret
         self._answers: OrderedDict[str, asyncio.Task[dict[str, str]]] = OrderedDict()       # by event and by call: Chert may send one twice
@@ -164,9 +163,3 @@ class Doorbell:
             with contextlib.suppress(Exception):
                 await self.clean(call_id)
         await self._api.aclose()
-
-
-def reachable(url: str) -> bool:
-    """Whether Chert takes this LiveKit address: wss, no password in it, on the usual port."""
-    at = urlsplit(url)
-    return at.scheme == "wss" and not at.username and not at.fragment and at.port in (None, 443)

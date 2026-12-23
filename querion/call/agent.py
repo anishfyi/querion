@@ -20,6 +20,7 @@ from livekit import rtc
 from livekit.agents import Agent, AgentSession, AutoSubscribe, JobContext, StopResponse, llm
 from livekit.agents.types import FlushSentinel
 from livekit.agents.voice import ModelSettings, room_io
+from livekit.agents.voice.agent_session import RecordingOptions
 from livekit.agents.voice.transcription.synchronizer import TranscriptSynchronizer
 
 from querion.call import ear
@@ -39,6 +40,7 @@ STILL = 2.5                                 # seconds without a word before Quer
 AGAIN = 7.0                                 # and before it says the next thing
 LAST = 45.0                                 # seconds before the end when it says that the call ends soon
 BYE = 6.0                                   # seconds kept for the goodbye
+RANG = 8.0                                  # and for what passed before the greeting, which Chert may count too
 DOOR = 75.0                                 # seconds that the door waits for a code
 _STOP = {"stop", "ruko", "bas", "रुको", "बस", "रुकिए", "wait"}
 
@@ -457,7 +459,7 @@ class Talk:
     async def _watch(self, began: float) -> None:
         """Warn before the time is up, and say goodbye while there is still time for it."""
         length = self.line.call.minutes * 60
-        end = began + length
+        end = began + length - min(RANG, length / 20)
         await asyncio.sleep(max(0.0, end - min(60.0, length / 2) - time.monotonic()))
         warned = False
         while (left := end - time.monotonic()) > BYE:
@@ -502,6 +504,9 @@ def _whole(text: str) -> str:
 def entry(line: Line, make: Engines = engines, talks: Callable[[Talk], None] | None = None) -> Callable[[JobContext], Any]:
     """What the worker runs for each room."""
     async def answer_call(ctx: JobContext) -> None:
+        # Said before anything else. In a project that records its agents, LiveKit collects the log of this whole program from
+        # the start of a job, and would send it to its cloud after each room in which nobody called.
+        ctx.init_recording(RecordingOptions(audio=False, traces=False, logs=False, transcript=False))
         try:
             talk = Talk(line, ctx, make)
             if talks:

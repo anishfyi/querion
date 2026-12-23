@@ -21,7 +21,7 @@ import jwt
 from starlette.applications import Starlette
 
 from querion.call import doorbell
-from querion.call.doorbell import DECLINE, PATH, Doorbell, reachable, signed
+from querion.call.doorbell import DECLINE, PATH, Doorbell, signed
 from querion.call.line import Line
 from querion.call.settings import read
 from tests.call.brain import ASHA, CODE, STRANGER, Brain, settings
@@ -193,9 +193,3 @@ async def test_when_querion_stops_no_room_stays(tmp_path: Path) -> None:
     async with Door(tmp_path, chert=Chert()) as door:
         await door.rings()
     assert door.rooms.gone == door.rooms.made != []
-
-
-@pytest.mark.parametrize(("url", "good"), [("wss://x.livekit.cloud", True), ("wss://x.example:443", True), ("ws://x.example", False),
-                                           ("wss://x.example:7880", False), ("wss://u:p@x.example", False), ("https://x", False)])
-def test_addresses_that_chert_takes(url: str, good: bool) -> None:
-    assert reachable(url) is good
