@@ -78,6 +78,17 @@ code,pre{font-family:var(--font-mono);letter-spacing:0;font-variant-ligatures:no
 .code .c,.block .c,.term .c{opacity:.78}
 .tbl{overflow-x:auto;scrollbar-width:thin}table{width:100%;border-collapse:collapse;font-size:17px;line-height:1.5;text-align:left}
 
+/* Book a call: the button at the top, and the band before the end of a page */
+.meet{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:var(--act);color:var(--on-act);font-weight:650;font-size:17px;white-space:nowrap;text-decoration:none;transition:background-color .18s,color .18s}
+.meet.big{min-height:58px;padding:0 30px;font-size:20px}
+.meet:hover{background:var(--ink);color:var(--paper)}.front .meet:hover,.firm .top .meet:hover{background:var(--cream);color:var(--press)}
+.ring{margin-top:var(--gap);padding-block:clamp(56px,6vw,104px) clamp(48px,5vw,84px);background:var(--gold);color:var(--press);transition:background-color .3s,color .3s;container-type:inline-size}
+.ring h2{font-size:min(calc((100cqw - 2*var(--gut))*.385),560px);line-height:.78;letter-spacing:-.022em;white-space:nowrap;margin-left:0}
+.ring a{display:block;width:fit-content;text-decoration-thickness:.022em;text-underline-offset:.1em;text-decoration-color:currentColor}
+.ring p{max-width:32em;margin-top:clamp(34px,4.4vw,80px);font-size:clamp(19px,1.5vw,23px);line-height:1.4}
+.ring:has(a:hover){background:var(--black);color:var(--gold)}.ring :focus-visible{outline-color:currentColor}.ring ::selection{background:var(--press);color:var(--gold)}
+main:has(>.ring)+.foot{margin-top:0}
+
 /* The end of every page: the lists, then the name printed across the sheet. Move over it and the light follows. */
 .foot{position:relative;margin-top:var(--gap);background:var(--ground);color:var(--gink);overflow:clip}
 .foot :focus-visible{outline-color:var(--gold)}.foot ::selection,.menu ::selection{background:var(--gold);color:var(--black)}
@@ -94,8 +105,10 @@ code,pre{font-family:var(--font-mono);letter-spacing:0;font-variant-ligatures:no
 .plate canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
 .plate.set .name{visibility:hidden}.plate.set canvas{display:block}
 
+@media(max-width:1000px){.top nav .wide{display:none}}
 @media(max-width:1000px){.lists{grid-template-columns:repeat(3,minmax(0,1fr))}.kin{grid-column:1/-1}.kin ul{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
+  .top>.meet{display:none}
   .top{height:68px;gap:14px}.top nav{display:none}.open{display:block}.theme{margin-right:0}
   .copy{font-size:14px}.copy code{padding:0 14px}.copy span{min-width:66px;padding:0 12px}
   .lists{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.lists a{min-height:44px}.kin ul{grid-template-columns:repeat(2,minmax(0,1fr))}

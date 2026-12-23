@@ -103,6 +103,10 @@ What Querion reads for an answer goes to Claude. Hide the columns that shouldn't
 
 [Fastdive](https://fastdive.velofy.co/) is our voice companion for the Mac. Querion finds the number, Fastdive puts it where you are working. `querion setup` asks whether you want it too. Fastdive's side of this comes with its next release.
 
+## For companies
+
+We set Querion up with you in your own cloud: the server, the sources, your words and your roles. It is the same program under the same licence, and nothing is held back. [Querion Enterprise](https://querion.velofy.co/enterprise/) · **[Book a call](https://cal.com/anishfyi)**
+
 ## Develop
 
 ```bash

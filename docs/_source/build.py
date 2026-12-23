@@ -31,17 +31,22 @@ REPO = OUT.parent
 SITE = tomllib.loads((HERE / "site.toml").read_text())
 URL = "https://querion.velofy.co"
 GITHUB = "https://github.com/anishfyi/querion"
+CALL = "https://cal.com/anishfyi"                 # where companies book a call with us
 WORD = (HERE / "word.svg").read_text().strip()
 BIG_WORD = (HERE / "word-light.svg").read_text().strip()
 MARK = (HERE / "mark.svg").read_text().strip()
 FIGURES = json.loads((HERE / "figures.json").read_text())
 ANSWERS = json.loads((HERE / "answers.json").read_text())         # recorded from the real thing; figures.py works out the bars again
 NAMES = {**FIGURES, "best_lines": "\n".join(f"{i + 1}  {n:<30}₹{v:>9,}" for i, (n, v) in enumerate(FIGURES["best"])),
-         "weeks_json": json.dumps(FIGURES["weeks"], ensure_ascii=False), "date": SITE["date"], "version": SITE["version"], "github": GITHUB, "url": URL,
+         "weeks_json": json.dumps(FIGURES["weeks"], ensure_ascii=False), "date": SITE["date"], "version": SITE["version"], "github": GITHUB, "url": URL, "call": CALL,
          "agent_prompt": "Set up Querion for me, the open source data analyst. Read https://querion.velofy.co/setup.md and follow it. Ask me what you need to know, one question at a time. Never ask me to paste a key or a password here."}
 NAMES |= {"answers_json": json.dumps(ANSWERS, ensure_ascii=False).replace("</", "<\\/"), "first_title": ANSWERS[0]["title"], "first_say": ANSWERS[0]["say"], "first_how": ANSWERS[0]["how"],
           "first_bars": "".join(f'<li style="--x:{i / len(rows)};--w:{1 / len(rows)};--v:{v / max(r[1] for r in rows):.4f}"><i></i><i class="veil"></i><p><em><b>{said}</b><span>{name}</span></em></p></li>'
                                 for rows in [ANSWERS[0]["rows"]] for i, (name, v, said) in enumerate(rows))}
+
+# The band at the end of the home page and the enterprise page.
+NAMES["callband"] = (f'<section class="ring" aria-labelledby="ring-h"><div class="wrap"><h2 id="ring-h"><a href="{CALL}">Book a call</a></h2>'
+                     '<p>30 minutes, by video. Bring three things: where your data lives, who would ask, and what has to stay hidden.</p></div></section>')
 
 FAMILY = [
     ("Fastdive", "https://fastdive.velofy.co/", "Talk to your Mac and watch it work"),
@@ -228,12 +233,12 @@ def header(pages: list[Page], here: str) -> str:
     def link(href: str, text: str, cls: str = "") -> str:
         now = ' aria-current="page"' if href == here else ""
         return f'<a href="{href}"{now}{f" class={cls}" if cls else ""}>{text}</a>'
-    links = link("/docs/", "Documentation") + link("/changelog/", "Changelog", "wide") + f'<a href="{GITHUB}" class=mid>GitHub</a>'
-    return (f'<header class="wrap top"><a class="brand" href="/" aria-label="Querion, home">{MARK}{WORD}</a><nav aria-label="Main">{links}</nav>{THEME}'
+    links = link("/docs/", "Documentation") + link("/enterprise/", "Enterprise") + link("/changelog/", "Changelog", "wide") + f'<a href="{GITHUB}" class=mid>GitHub</a>'
+    return (f'<header class="wrap top"><a class="brand" href="/" aria-label="Querion, home">{MARK}{WORD}</a><nav aria-label="Main">{links}</nav><a class="meet" href="{CALL}">Book a call</a>{THEME}'
             f'<button class="open" type="button" aria-haspopup="dialog">Menu</button></header>\n'
             f'<dialog class="menu" aria-label="Menu"><div class="bar"><a class="brand" href="/" aria-label="Querion, home">{MARK}{WORD}</a>'
             f'<button class="shut" type="button">Close</button></div>{seek("menu")}<nav aria-label="All pages">'
-            f'<ul class="first"><li>{link("/", "Home")}</li><li>{link("/docs/", "Documentation")}</li><li>{link("/changelog/", "Changelog")}</li><li><a href="{GITHUB}">GitHub</a></li></ul>'
+            f'<ul class="first"><li>{link("/", "Home")}</li><li>{link("/docs/", "Documentation")}</li><li>{link("/enterprise/", "Enterprise")}</li><li>{link("/changelog/", "Changelog")}</li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{CALL}">Book a call</a></li></ul>'
             f'{rail(pages, here)}</nav></dialog>\n')
 
 
@@ -258,7 +263,7 @@ def footer(pages: list[Page], call: bool = True) -> str:
 
     def column(title: str, rows: list[tuple[str, str]]) -> str:
         return f"<div><h2>{title}</h2><ul>" + "".join(f'<li><a href="{href}">{text}</a></li>' for text, href in rows) + "</ul></div>"
-    product = [("What it does", "/#works"), ("How it answers", "/#working"), ("Install it", "/#install"), ("Test results", known["test-results"]), ("Changelog", "/changelog/")]
+    product = [("What it does", "/#works"), ("Install it", "/#install"), ("Enterprise", "/enterprise/"), ("Test results", known["test-results"]), ("Changelog", "/changelog/")]
     reading = [("Installation", known["installation"]), ("Your first question", known["first-question"]), ("Settings", known["settings"]),
                ("Safety", known["safety"]), ("Questions people ask", known["questions"])]
     apps = [("Data sources", known["sources"]), ("Slack", known["slack"]), ("Telegram", known["telegram"]), ("WhatsApp", known["whatsapp"]), ("Microsoft Teams", known["teams"])]
@@ -384,14 +389,19 @@ def main() -> None:
         groups.setdefault(p.group, []).append(p)
     NAMES["contents"] = '<div class="all">\n' + "".join(f'<div><h3 class="g">{g}</h3><ul>' + "".join(f'<li><a href="{p.url}">{p.title}</a></li>' for p in ps if p.name != "index") + "</ul></div>" for g, ps in groups.items()) + "\n</div>"
     where = {p.name: p for p in [*pages, *apart]}
-    NAMES["credits"] = "| Page | Picture | Rights |\n|---|---|---|\n| Home | [Domenichino, A Sibyl, 1622, The Wallace Collection](https://commons.wikimedia.org/wiki/File:Domenichino_(1581-1641)_-_A_Sibyl_-_P131_-_The_Wallace_Collection.jpg) | Public domain |\n" + "\n".join(
+    NAMES["credits"] = "| Page | Picture | Rights |\n|---|---|---|\n| Home | [Domenichino, A Sibyl, 1622, The Wallace Collection](https://commons.wikimedia.org/wiki/File:Domenichino_(1581-1641)_-_A_Sibyl_-_P131_-_The_Wallace_Collection.jpg) | Public domain |\n| Enterprise | A temple with the sun behind it, drawn for this page | Ours, MIT |\n" + "\n".join(
         f"| {where[n].short} | [{c['by']}]({c['page']}) | {c['licence']} |" for n, c in CREDITS.items() if n in where)
 
     home = tall_money(drawn(fill((HERE / "home.html").read_text())))
     write("index.html", frame(path="/", title=SITE["title"], about=SITE["about"], body=home, pages=pages, css=("home",), js=("ask", "sibyl", "scenes"), kind="home", call=False,
                               data={"@context": "https://schema.org", "@graph": [software, {"@type": "WebSite", "name": "Querion", "url": URL + "/"}]}))
 
-    index: list[dict] = []
+    about = "Querion for companies: the same open source data analyst, set up with the people who build it, inside your own cloud. Book a call."
+    company = fill((HERE / "enterprise.html").read_text())
+    write("enterprise/index.html", frame(path="/enterprise/", title="Querion Enterprise: your analyst, in your own cloud", about=about, body=company, pages=pages, css=("enterprise",), js=("sibyl",), kind="firm", call=False,
+                                         data={"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Querion Enterprise", "description": about, "url": URL + "/enterprise/", "about": {"@id": URL + "/#querion"}}]}))
+
+    index: list[dict] = [{"u": "/enterprise/", "p": "Enterprise", "g": "Product", "h": "", "t": plain(re.sub(r"<pre.*?</pre>", " ", company, flags=re.S))}]
     for page in pages:
         body, found = reading(page, pages)
         index += found
@@ -416,7 +426,7 @@ def main() -> None:
     write("assets/js/index.js", "// Written by docs/_source/build.py: the text of every documentation page, for the search.\nexport default " + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ";\n")
     write("assets/js/functions.js", functions())
 
-    urls = ["/", *(p.url for p in pages), *(p.meta["path"] for p in apart if not p.meta.get("hidden"))]
+    urls = ["/", "/enterprise/", *(p.url for p in pages), *(p.meta["path"] for p in apart if not p.meta.get("hidden"))]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
         f"  <url>\n    <loc>{URL}{u}</loc>\n    <lastmod>{SITE['date_iso']}</lastmod>\n" + (f"    <image:image><image:loc>{URL}/og.png</image:loc></image:image>\n" if u == "/" else "") + "  </url>\n"
         for u in urls) + "</urlset>\n")
@@ -426,7 +436,7 @@ def main() -> None:
     write("setup.md", fill((HERE / "setup.md").read_text()))
     if (REPO / "install.sh").exists():
         write("install.sh", (REPO / "install.sh").read_text())
-    print(f"{len(pages) + len(apart) + 1} pages, {len(index)} parts in the search")
+    print(f"{len(pages) + len(apart) + 2} pages, {len(index)} parts in the search")
 
 
 def functions() -> str:
