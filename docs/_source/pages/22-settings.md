@@ -66,11 +66,11 @@ How Querion reaches Claude. [Installation](/docs/installation/#choose-how-querio
 
 | Setting | What it does | If you leave it out |
 |---|---|---|
-| `provider` | `anthropic`, `bedrock`, `vertex` or `foundry` | `anthropic` |
+| `provider` | `anthropic`, `bedrock`, `vertex` or `foundry`. From version 1.2 also `own`, for [a model on your own servers](/docs/installation/#a-model-on-your-own-servers) | `anthropic` |
 | `model` | Does the analysis | `claude-opus-5-6` |
 | `fast_model` | Helpers, short lookups and calls | `claude-sonnet-5-6` |
 | `effort` | How long it thinks: `low`, `medium` or `high`. In our tests `low` was as right as `medium` | `low` |
-| `settings` | Options for the provider: `aws_region` for Bedrock, `project_id` and `region` for Vertex, `resource` for Foundry | empty |
+| `settings` | Options for the provider: `aws_region` for Bedrock, `project_id` and `region` for Vertex, `resource` for Foundry, `base_url`, `api_key` and `max_tokens` for a model of your own | empty |
 
 ## sources
 

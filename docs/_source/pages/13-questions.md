@@ -38,7 +38,7 @@ It takes over the questions that come in all day, and it writes down how each nu
 
 ## Does it work without the internet?
 
-No. The data can stay inside your network, but Querion has to reach Claude for each answer.
+Not with Claude, because Querion has to reach it for each answer. From version 1.2 you can use [a model on your own servers](/docs/installation/#a-model-on-your-own-servers) instead. Then Querion's own web page and the terminal need no internet, as long as your data is inside your network too. Slack and the other chat apps always need it.
 
 ## Can two companies share one Querion?
 

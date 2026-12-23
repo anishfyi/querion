@@ -4,6 +4,12 @@ group = ""
 path = "/changelog/"
 art = { file = "changelog", focus = ".4 .2", by = "Circle of Giovanni Andrea Sirani, A Sibyl, 17th century" }
 ---
+## Next: 1.2
+
+Not released yet.
+
+- Querion can think with [a model on your own servers](/docs/installation/#a-model-on-your-own-servers), so that no question leaves your network. `querion setup` asks for it and tests it. It hasn't met a real open model yet. We tested it with a stand-in.
+
 ## 1.1.0
 
 {{date}}

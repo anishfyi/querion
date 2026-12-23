@@ -66,7 +66,7 @@ def parser() -> argparse.ArgumentParser:
         ("timezone", "for example Asia/Kolkata"),
         ("week-starts", "monday, sunday or saturday"),
         ("year-starts", "the month, for example April"),
-        ("provider", "anthropic, bedrock, vertex or foundry"),
+        ("provider", "anthropic, bedrock, vertex, foundry or own"),
         ("model", "the model for answers"),
         ("address", "the public https address"),
         ("host", "the network address to listen on"),

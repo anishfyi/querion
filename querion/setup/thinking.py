@@ -1,7 +1,8 @@
-"""What thinks for Querion: Claude, through a key or a cloud account, or a person's own Claude Code."""
+"""What thinks for Querion: Claude, through a key or a cloud account, a model on the company's own servers, or a person's own Claude Code."""
 
 from __future__ import annotations
 
+import asyncio
 import os
 import shutil
 import subprocess
@@ -22,6 +23,7 @@ OPTIONS = [
     Option("bedrock", "Amazon Bedrock", "Claude in your AWS account"),
     Option("vertex", "Google Cloud", "Claude in your Google Cloud project"),
     Option("foundry", "Microsoft Foundry", "Claude in your Azure subscription"),
+    Option("own", "A model on your own servers", "vLLM, Ollama, llama.cpp or LM Studio; no question leaves your network"),
     Option("claude-code", "Use Querion inside your own Claude Code", "no API key; for you alone"),
 ]
 
@@ -58,13 +60,19 @@ async def try_brain(settings: BrainSettings) -> Tried:
         return Tried(False, f"This needs one more package. Run: {packages.shown(missing)}")
     if settings.provider == "anthropic" and not (settings.settings or _has_key() or _has_profile()):
         return Tried(False, NOBODY)
-    options = {**settings.settings, "max_retries": 1, "http_client": anthropic.DefaultAsyncHttpxClient(follow_redirects=False, timeout=30)}
+    wait = 120 if settings.provider == "own" else 30            # an own server may first have to load the model
+    options = {**settings.settings, "max_retries": 1, "http_client": anthropic.DefaultAsyncHttpxClient(follow_redirects=False, timeout=wait)}
     brain = None
     try:
         brain = ClaudeApi(replace(settings, settings=options))
         if settings.provider == "anthropic":
             for model in dict.fromkeys((settings.model, settings.fast_model)):
                 await brain.client.models.retrieve(model)
+        elif settings.provider == "own":
+            for model in dict.fromkeys((settings.model, settings.fast_model)):
+                brain.settings = replace(settings, model=model)
+                await asyncio.wait_for(brain.check(), 120)          # the first question may have to load the model
+            return Tried(True, f"Your model answers and calls tools. Querion uses {settings.model}, and nothing goes to Claude.")
         else:  # clouds have no list of models, so this is one real, tiny request
             await brain.client.messages.create(model=settings.model, max_tokens=16, messages=[{"role": "user", "content": "Reply with: ok"}])
         return Tried(True, f"Claude answers. Querion uses {settings.model}, and {settings.fast_model} for helpers and short lookups.")
@@ -72,6 +80,8 @@ async def try_brain(settings: BrainSettings) -> Tried:
         return Tried(False, NOBODY)
     except anthropic.NotFoundError:
         return Tried(False, f"The account works, but it doesn't have the model {settings.model}. Set another one under brain.model.")
+    except TimeoutError:
+        return Tried(False, "Your model server didn't answer within two minutes.")
     except anthropic.APIError as exc:
         return Tried(False, explain(exc))
     except Exception as exc:  # a cloud library's own errors: say the kind, since the text may hold an address or a name
@@ -110,7 +120,7 @@ def ask_brain(talk: Talk, book: Book) -> str:
         options.insert(0, Option("profile", "The Claude sign-in that is on this computer", "from `ant auth login`"))
     default = "profile" if signed_in else str(now.get("provider") or "anthropic")
     while True:
-        chosen = talk.choose("Querion thinks with Claude. How may it reach Claude?", options, default)
+        chosen = talk.choose("What should do the thinking? Querion is made for Claude and tested with it.", options, default)
         if chosen == "claude-code":
             talk.say(OWN_CODE)
             talk.say()
@@ -159,7 +169,7 @@ def _ask_provider(talk: Talk, book: Book, provider: str, now: dict[str, Any]) ->
         else:
             brain |= {"provider": provider, **_cloud(talk, book, provider)}
         settings = BrainSettings(**{**brain, "settings": book_values(brain.get("settings") or {})})
-        found = talk.working("Asking Claude", try_brain(settings))
+        found = talk.working("Asking your model" if provider == "own" else "Asking Claude", try_brain(settings))
         if found.works:
             talk.good(found.words)
             _put(book, brain)
@@ -187,7 +197,23 @@ def _key(given: str) -> str:
     return given
 
 
+def _own(talk: Talk, book: Book) -> dict[str, Any]:
+    talk.say("Querion needs a model that is good at calling tools, with a window of 64,000 tokens or more.")
+    talk.say("Our test results are for Claude. An open model can score lower, so ask it things you know before you rely on it.")
+    settings: dict[str, Any] = {"base_url": talk.ask("Address of your model server", "http://127.0.0.1:8000")}
+    model = talk.ask("Name of the model on that server")
+    old = os.environ.get("QUERION_MODEL_KEY", "")
+    key = talk.ask("Its key" + (". Press Enter to keep the one that is set" if old else ", if it wants one"), hidden=True, optional=True)
+    if key:
+        book.secret("QUERION_MODEL_KEY", key)
+    if key or old:
+        settings["api_key"] = "${QUERION_MODEL_KEY}"
+    return {"model": model, "settings": settings}
+
+
 def _cloud(talk: Talk, book: Book, provider: str) -> dict[str, Any]:
+    if provider == "own":
+        return _own(talk, book)
     settings: dict[str, Any] = {}
     if provider == "bedrock":
         talk.say(

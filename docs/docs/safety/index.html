@@ -62,7 +62,8 @@
 </tr>
 </tbody>
 </table></div>
-<p><a href="https://www.anthropic.com/legal/commercial-terms">Anthropic’s terms for the API</a> say how they treat what you send. If some columns must never leave, put them under <code>hide</code> for every role, or better, don’t grant them to Querion’s login.</p>
+<p><a href="https://www.anthropic.com/legal/commercial-terms">Anthropic’s terms for the API</a> say how they treat what you send. From version 1.2, you can use <a href="/docs/installation/#a-model-on-your-own-servers">a model on your own servers</a>. The first row of the table then goes to your server, and nothing goes to Anthropic or a cloud provider.</p>
+<p>If some columns must never leave, put them under <code>hide</code> for every role, or better, don’t grant them to Querion’s login.</p>
 <h2 id="what-stays">What stays<a class="at" href="#what-stays" aria-label="Link to What stays">#</a></h2>
 <p>Querion keeps conversations, its log, the files it made and what it learned in one folder that only your user can read. Results of queries aren’t in the log. To delete a conversation:</p>
 <figure class="block"><pre tabindex="0"><code>querion forget slack:C0123456789:1766480400.000100</code></pre><button class="take" type="button"><span role="status">Copy</span></button></figure>
