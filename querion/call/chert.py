@@ -335,7 +335,7 @@ def _lives(pid: int) -> bool:
 def _parent(pid: int, agent: str) -> int:
     """Who started this process, when it is the connector for this Querion. 0 when it is gone or something new under an old number."""
     try:
-        found = subprocess.run(["ps", "-ww", "-o", "ppid=,command=", "-p", str(pid)], capture_output=True, text=True, timeout=5)  # noqa: S603, S607
+        found = subprocess.run(["ps", "-ww", "-o", "ppid=", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, timeout=5)  # noqa: S603, S607
         parent, _, command = found.stdout.strip().partition(" ")
         return int(parent) if f"--agent {agent} " in f"{command} " else 0
     except (OSError, ValueError, subprocess.SubprocessError):
