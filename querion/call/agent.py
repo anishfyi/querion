@@ -145,9 +145,10 @@ class Talk:
         room.on("disconnected", lambda *_: self._gone.set())
         room.on("room_metadata_changed", lambda *_: self._look())
         self.ctx.add_shutdown_callback(self._shut)
-        await self.ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
-        self._came()
+        left = self.line.inside(self._leave)
         try:
+            await self.ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+            self._came()
             who = await self._until(self._there)
             if who is None:
                 return                                  # the room was closed before anybody called
@@ -168,6 +169,12 @@ class Talk:
             await self._talk(who.identity, began)
         finally:
             await self._close()
+            left()
+
+    def _leave(self) -> None:
+        """Querion stops. Called from its own loop."""
+        with contextlib.suppress(RuntimeError):         # this call's loop has ended already
+            self.loop.call_soon_threadsafe(self._gone.set)
 
     def _came(self) -> None:
         found = next((p for p in self.room.remote_participants.values() if p.kind != rtc.ParticipantKind.PARTICIPANT_KIND_AGENT), None)

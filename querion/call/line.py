@@ -64,6 +64,7 @@ class Line:
         self._lock = threading.Lock()
         self._gateway: Gateway | None = None
         self._jobs: set[Future[Any]] = set()
+        self._leaving: dict[Callable[[], None], None] = {}                          # how each room that Querion is in is left
         self.ended: Callable[[str], Coroutine[Any, Any, Any]] | None = None         # tidies up after a call
 
     @property
@@ -206,6 +207,27 @@ class Line:
             await gateway.send("imessage", to, Answer(text, headline=notes.headlines[-1], charts=notes.charts[-2:]))
         except Exception as exc:
             log.warning("The summary of a call couldn't be sent: %s", type(exc).__name__)
+
+    def inside(self, leave: Callable[[], None]) -> Callable[[], None]:
+        """A room was entered, and `leave` leaves it when Querion stops. Returns what to call afterwards."""
+        with self._lock:
+            self._leaving[leave] = None
+
+        def left() -> None:
+            with self._lock:
+                self._leaving.pop(leave, None)
+        return left
+
+    async def leave(self, within: float = 4.0) -> None:
+        """Out of every room, also in the middle of a call."""
+        with self._lock:
+            leaving = list(self._leaving)
+        for leave in leaving:
+            leave()
+        for _ in range(int(within * 20)):
+            if not self._leaving:
+                return
+            await asyncio.sleep(0.05)
 
     async def close(self) -> None:
         """Wait a moment for what calls have left to do."""

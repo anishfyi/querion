@@ -50,7 +50,11 @@ for row in run.get("out", []):
 for row in run.get("err", []):
     print(row if isinstance(row, str) else json.dumps(row), file=sys.stderr, flush=True)
 if run.get("stays"):
+    more, seen = plan.with_suffix(".more"), 0                   # a test writes records here while the program runs
     while not stopping or run.get("stubborn"):
+        for row in more.read_text().splitlines()[seen:] if more.exists() else []:
+            print(row, flush=True)
+            seen += 1
         time.sleep(0.02)
     time.sleep(run.get("release", 0.05))
     print(json.dumps({"code": "dev_stopped", "retained": False}), flush=True)

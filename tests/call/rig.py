@@ -233,8 +233,8 @@ class Person:
         self._quiet = asyncio.Event()
         self._quiet.set()
 
-    async def join(self) -> None:
-        token = (api.AccessToken(KEY, SECRET).with_identity(self.identity)
+    async def join(self, token: str = "") -> None:
+        token = token or (api.AccessToken(KEY, SECRET).with_identity(self.identity)
                  .with_grants(api.VideoGrants(room_join=True, room=self.name, can_publish=True, can_subscribe=True)).to_jwt())
         self.room.on("track_subscribed", self._track)
         await self.room.connect(self.url, token)
