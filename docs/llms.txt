@@ -3,13 +3,13 @@
 > Querion is a free, open source data analyst that a company runs itself. People ask it questions in Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage, a web app or the terminal. It writes the queries, reads the company's data, checks its numbers and answers with the working beside it. It only reads.
 
 - Licence: MIT. Made by Velofy (https://velofy.co/).
-- Runs on macOS and Linux, on a laptop or a server. Install: `curl -fsSL https://querion.velofy.co/install.sh | sh`
+- Runs on macOS and Linux, on a laptop or a server. Install: `curl -fsSL https://querion.velofy.co/install.sh | sh`. A coding agent follows https://querion.velofy.co/setup.md
 - Thinks with Claude, through an Anthropic API key or Amazon Bedrock, Google Vertex AI or Microsoft Foundry. A Claude plan (Free, Pro, Max, Team) can't run Querion. A person with a plan can add its reading tools to their own Claude Code: `claude mcp add querion -- querion mcp --tools`
 - Reads Postgres, Redshift, MySQL, MariaDB, SQL Server, ClickHouse, Snowflake, BigQuery, Databricks, SQLite, DuckDB, files, Google Sheets, Stripe, Shopify, Razorpay, HubSpot, Google Analytics 4, any web API and MCP servers.
 - Makes charts, PowerPoint, Excel, dashboards and Power BI projects. Sends reports on a schedule and alerts.
 - Safety: a parser that allows only one plain read, a read-only session, and a login that can only read. The login is the real lock.
 - Not every connector has been tested against the real service. The page Test results says which.
-- Calls on FaceTime are being built and are not in the first release.
+- Answers FaceTime calls with `querion call`, through a line from Chert (https://chert.dev) and the user's own LiveKit project. Tested against a stand-in, not yet on a real line. `querion call --here` does it in a browser.
 
 ## Start
 
@@ -32,7 +32,7 @@
 - [Microsoft Teams](https://querion.velofy.co/docs/teams/): Querion as an app in your Microsoft 365 tenant, for chats and channels.
 - [Discord](https://querion.velofy.co/docs/discord/): For teams and communities that live in Discord. No public address needed.
 - [iMessage](https://querion.velofy.co/docs/imessage/): Text Querion like a colleague. The number comes from Chert, which connects software to iMessage.
-- [FaceTime](https://querion.velofy.co/docs/facetime/): Soon you can call your data and see the chart while you talk. This is how it will work.
+- [FaceTime](https://querion.velofy.co/docs/facetime/): Call your data and see the chart while you talk.
 
 ## What it makes
 
@@ -44,7 +44,7 @@
 
 - [People and roles](https://querion.velofy.co/docs/people/): Who may ask, and what each person may see. The model never hears about the rest.
 - [Safety](https://querion.velofy.co/docs/safety/): Querion only reads. This page says what enforces that, what leaves your network, and what it can’t protect you from.
-- [On a server](https://querion.velofy.co/docs/server/): Any computer that stays on: an office Mac, a small Linux server, or your own cloud. One process runs everything.
+- [On a server](https://querion.velofy.co/docs/server/): Any computer that stays on: Amazon EC2, a small Linux server, or an office Mac. One process runs everything.
 - [Command line and API](https://querion.velofy.co/docs/command-line/): Every command, how to ask from a script, and how another agent can use Querion.
 - [Test results](https://querion.velofy.co/docs/test-results/): How we test Querion, what came out, and which parts have only met a stand-in so far.
 - [Pictures](https://querion.velofy.co/docs/pictures/): In the old stories, people brought their questions to a Sibyl. Each page here has a different one.

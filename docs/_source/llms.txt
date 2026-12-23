@@ -3,11 +3,12 @@
 > Querion is a free, open source data analyst that a company runs itself. People ask it questions in Slack, Telegram, WhatsApp, Microsoft Teams, Discord, iMessage, a web app or the terminal. It writes the queries, reads the company's data, checks its numbers and answers with the working beside it. It only reads.
 
 - Licence: MIT. Made by Velofy (https://velofy.co/).
-- Runs on macOS and Linux, on a laptop or a server. Install: `{{install}}`
+- Runs on macOS and Linux, on a laptop or a server. Install: `{{install}}`. A coding agent follows {{url}}/setup.md
 - Thinks with Claude, through an Anthropic API key or Amazon Bedrock, Google Vertex AI or Microsoft Foundry. A Claude plan (Free, Pro, Max, Team) can't run Querion. A person with a plan can add its reading tools to their own Claude Code: `claude mcp add querion -- querion mcp --tools`
 - Reads Postgres, Redshift, MySQL, MariaDB, SQL Server, ClickHouse, Snowflake, BigQuery, Databricks, SQLite, DuckDB, files, Google Sheets, Stripe, Shopify, Razorpay, HubSpot, Google Analytics 4, any web API and MCP servers.
 - Makes charts, PowerPoint, Excel, dashboards and Power BI projects. Sends reports on a schedule and alerts.
 - Safety: a parser that allows only one plain read, a read-only session, and a login that can only read. The login is the real lock.
 - Not every connector has been tested against the real service. The page Test results says which.
 <!--if calls=soon-->- Calls on FaceTime are being built and are not in the first release.
+<!--end--><!--if calls=on-->- Answers FaceTime calls with `querion call`, through a line from Chert (https://chert.dev) and the user's own LiveKit project. Tested against a stand-in, not yet on a real line. `querion call --here` does it in a browser.
 <!--end-->

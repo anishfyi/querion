@@ -14,7 +14,7 @@
 <script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/home.css">
 <noscript><style>[role=tabpanel][hidden]{display:block!important}[role=tablist],.theme,.open,.take,.seek,.proof,.stage,.oracle canvas{display:none!important}.room{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))!important}.room>div{grid-area:auto!important;display:flex!important}.oracle .print{background:url(/assets/img/sibyl.webp) 50% 0/cover}</style></noscript>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://querion.velofy.co/#querion", "name": "Querion", "url": "https://querion.velofy.co/", "description": "Querion is an open source data analyst for your company. Message it a question and get a number you can check, with the chart, the slides, the spreadsheet or the Power BI report. It only reads.", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Linux", "softwareVersion": "1.0.0", "license": "https://opensource.org/license/mit", "image": "https://querion.velofy.co/querion-logo.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/anishfyi/querion"], "publisher": {"@type": "Organization", "name": "Velofy", "url": "https://velofy.co/"}}, {"@type": "WebSite", "name": "Querion", "url": "https://querion.velofy.co/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://querion.velofy.co/#querion", "name": "Querion", "url": "https://querion.velofy.co/", "description": "Querion is an open source data analyst for your company. Message it a question and get a number you can check, with the chart, the slides, the spreadsheet or the Power BI report. It only reads.", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Linux", "softwareVersion": "1.1.0", "license": "https://opensource.org/license/mit", "image": "https://querion.velofy.co/querion-logo.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/anishfyi/querion"], "publisher": {"@type": "Organization", "name": "Velofy", "url": "https://velofy.co/"}}, {"@type": "WebSite", "name": "Querion", "url": "https://querion.velofy.co/"}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
@@ -77,8 +77,8 @@
 
 <section class="call" id="call" aria-labelledby="call-h">
 <div class="told">
-<h2 id="call-h">Soon, you FaceTime your numbers</h2><p class="under">We’re building this now, and it isn’t in the first release. You call, it draws the chart while it talks, and you can interrupt it.</p><div class="asks" role="tablist" aria-orientation="vertical" aria-label="What to say on the call"><button type="button" role="tab" id="c0" aria-controls="phone" aria-selected="true">“How did last week go?”</button><button type="button" role="tab" id="c1" aria-controls="phone" aria-selected="false" tabindex="-1">“What went wrong in November?”</button><button type="button" role="tab" id="c2" aria-controls="phone" aria-selected="false" tabindex="-1">“Send me that.”</button></div>
-<p class="fine">Chert supplies the phone number: $0 for the first 24 hours, $25 a month for a shared line, $250 a month for a line of your own. A shared line takes calls of up to five minutes, 50 minutes a day. <a href="https://chert.dev/pricing">Chert’s prices</a>, read on 23 December 2026. The model and the voice cost extra. <a href="/docs/facetime/">How the call works</a></p>
+<h2 id="call-h">FaceTime your numbers</h2><p class="under">Call from the car park. It draws the chart while it talks, and you can interrupt it.</p><div class="asks" role="tablist" aria-orientation="vertical" aria-label="What to say on the call"><button type="button" role="tab" id="c0" aria-controls="phone" aria-selected="true">“How did last week go?”</button><button type="button" role="tab" id="c1" aria-controls="phone" aria-selected="false" tabindex="-1">“What went wrong in November?”</button><button type="button" role="tab" id="c2" aria-controls="phone" aria-selected="false" tabindex="-1">“Send me that.”</button></div>
+<p class="fine">Chert supplies the phone number: $0 for the first 24 hours, $25 a month for a shared line, $250 a month for a line of your own. A shared line takes calls of up to five minutes, 50 minutes a day. <a href="https://chert.dev/pricing">Chert’s prices</a>, read on 24 December 2026. The model and the voice cost extra. We tested the call with a stand-in for Chert, and it hasn’t met a real line yet. <a href="/docs/facetime/">How the call works</a></p>
 </div>
 <div class="stage"><svg class="waves" viewBox="0 0 100 100" aria-hidden="true"></svg>
 <div class="phone" id="phone" role="tabpanel" aria-label="The call, as the phone shows it"><div class="screen" data-beat="0">
@@ -147,12 +147,13 @@ GROUP BY p.id, p.name, p.sku
 
 <section class="tests wrap" id="tests" aria-labelledby="tests-h" data-results hidden><h2 id="tests-h">Tested on questions with known answers</h2><p class="under" data-r="about"></p><dl data-r="figures"></dl><p class="fine"><a href="/docs/test-results/">How we test, and every result</a></p></section>
 
-<section class="wrap setup" id="install" aria-labelledby="st"><div><h2 id="st">One line, on any computer</h2><p>Your laptop, an office Mac or a server you rent. Try it on a made-up company first, then connect your own data.</p><p class="fine">You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry.</p></div><figure class="code"><div class="tabs" role="tablist" aria-label="Setting up Querion"><button type="button" role="tab" id="s0" aria-controls="q0" aria-selected="true">Install</button><button type="button" role="tab" id="s1" aria-controls="q1" aria-selected="false" tabindex="-1">Connect data</button><button type="button" role="tab" id="s2" aria-controls="q2" aria-selected="false" tabindex="-1">On a server</button><button type="button" role="tab" id="s3" aria-controls="q3" aria-selected="false" tabindex="-1">In your Claude Code</button></div>
+<section class="wrap setup" id="install" aria-labelledby="st"><div><h2 id="st">One line, on any computer</h2><p>Your laptop, an office Mac or a server you rent. Try it on a made-up company first, then connect your own data.</p><p class="fine">You need a Claude API key, or Claude through Amazon Bedrock, Google Vertex AI or Microsoft Foundry.</p></div><figure class="code"><div class="tabs" role="tablist" aria-label="Setting up Querion"><button type="button" role="tab" id="s0" aria-controls="q0" aria-selected="true">Install</button><button type="button" role="tab" id="s4" aria-controls="q4" aria-selected="false" tabindex="-1">Let your agent do it</button><button type="button" role="tab" id="s2" aria-controls="q2" aria-selected="false" tabindex="-1">On EC2</button><button type="button" role="tab" id="s1" aria-controls="q1" aria-selected="false" tabindex="-1">Connect data</button><button type="button" role="tab" id="s3" aria-controls="q3" aria-selected="false" tabindex="-1">Inside your agent</button></div>
 <div role="tabpanel" id="q0" aria-labelledby="s0"><pre tabindex="0"><code>curl -fsSL https://querion.velofy.co/install.sh | sh
 
 querion demo<span class="c">            # ask a made-up company first</span>
 querion setup<span class="c">           # then connect your own data and apps</span>
 querion gateway<span class="c">         # run everything you switched on</span></code></pre><figcaption><a href="/docs/installation/">What the installer does, line by line</a></figcaption></div>
+<div role="tabpanel" id="q4" aria-labelledby="s4" hidden><pre tabindex="0" class="prose"><code>Set up Querion for me, the open source data analyst. Read https://querion.velofy.co/setup.md and follow it. Ask me what you need to know, one question at a time. Never ask me to paste a key or a password here.</code></pre><figcaption>Paste this into Claude Code, Codex, Cursor or any agent that can run commands. You type the keys yourself, so the agent never sees them. <a href="/setup.md">Read the guide it follows</a></figcaption></div>
 <div role="tabpanel" id="q1" aria-labelledby="s1" hidden><pre tabindex="0"><code>company: Example Textiles
 currency: INR
 timezone: Asia/Kolkata
@@ -160,12 +161,13 @@ sources:
   - name: shop
     kind: postgres
     url: ${SHOP_DATABASE_URL}<span class="c">   # a login that can only read</span></code></pre><figcaption>Then <code>querion learn</code> reads the tables and drafts what they mean. <a href="/docs/sources/">Every source, with its login</a></figcaption></div>
-<div role="tabpanel" id="q2" aria-labelledby="s2" hidden><pre tabindex="0"><code>git clone https://github.com/anishfyi/querion.git
-cd querion
-cp querion.example.yaml querion.yaml
-cp .env.example .env<span class="c">    # keys and logins go here</span>
-docker compose up -d</code></pre><figcaption><a href="/docs/server/">Addresses, sign-in and backups</a></figcaption></div>
-<div role="tabpanel" id="q3" aria-labelledby="s3" hidden><pre tabindex="0"><code>claude mcp add querion -- querion mcp --tools</code></pre><figcaption>For one person with a Claude plan. It adds Querion’s reading tools to your own Claude Code and needs no key. It can’t run chat apps or calls. <a href="/docs/installation/#in-your-own-claude-code">How it differs</a></figcaption></div></figure></section>
+<div role="tabpanel" id="q2" aria-labelledby="s2" hidden><pre tabindex="0"><code>curl -fsSL https://querion.velofy.co/install.sh | sh
+
+querion setup<span class="c">           # answer the questions once</span>
+querion service on<span class="c">      # keep it running, also after a restart</span>
+querion doctor<span class="c">          # check every part</span></code></pre><figcaption>Any Linux server works the same way. Slack, Telegram and Discord need no open port. <a href="/docs/server/">EC2, Docker, addresses and backups</a></figcaption></div>
+<div role="tabpanel" id="q3" aria-labelledby="s3" hidden><pre tabindex="0"><code>claude mcp add querion -- querion mcp --tools<span class="c">   # Claude Code</span>
+codex mcp add querion -- querion mcp --tools<span class="c">    # Codex</span></code></pre><figcaption>For one person. Your own agent does the thinking, and Querion gives it safe access to your data. It needs no Claude key, and it can’t run chat apps or calls. <a href="/docs/installation/#in-your-own-claude-code">How it differs</a></figcaption></div></figure></section>
 
 <section class="pair" id="fastdive" aria-labelledby="pair-h">
 <div class="left"><h2 id="pair-h">Querion finds the answer</h2></div><div class="right"><p class="h2">Fastdive works the Mac</p></div>

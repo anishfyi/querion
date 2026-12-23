@@ -85,7 +85,26 @@ One block for each chat app. Leave an app out, or write `on: false`, and it stay
 | `groups` | A role for each group or channel, for example `C0123456789: sales` |
 | `everyone` | A role for all your colleagues in that app, so that nobody needs a code. Only in apps that outsiders can't reach, such as Slack and Teams |
 
-## web
+<!--if calls=on-->## call
+
+Calls on FaceTime. [The page on FaceTime](/docs/facetime/) explains them, and `querion setup --calls` writes this part for you.
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `code` | The 4 to 6 digits that a caller says before any figure. Keep them in `.env` and write `${QUERION_CALL_CODE}` here. `false` switches the code off, only together with `only` | callers hear no figures |
+| `only` | The name of one person. Everybody who calls is taken for them | Querion looks up who calls |
+| `project_id`, `api_key` | Your Chert project and its key, to look up who calls | those of `channels.imessage` |
+| `picture` | The shape of the picture: `wide`, `upright` or `square` | `wide` |
+| `minutes` | How long one call may last, 1 to 120. Querion warns before the end | `5` |
+| `text` | Whether it sends a summary and the charts by iMessage after the call, when iMessage is set up | `true` |
+| `hear`, `speak`, `voice` | The company and model that turns speech into text, the one that says the answer, and its voice | Deepgram Flux and Cartesia Sonic |
+| `keys` | `livekit`: LiveKit bills the speech. `own`: your own accounts at Deepgram, Cartesia, Sarvam or ElevenLabs, with their keys in `.env` | `livekit` |
+| `turns` | `model` lets LiveKit's own model decide when somebody has finished speaking. It comes with a licence of its own | the speech company decides |
+| `way` | `laptop`: Chert's connector runs beside Querion and needs no public address. `server`: Chert announces each call at your web address | `laptop` |
+| `webhook_secret` | For `way: server`. The secret that proves an announcement is from Chert | none, and no call is taken |
+| `host`, `port` | For `way: server`. Where Querion listens for announcements | `127.0.0.1`, `8791` |
+
+<!--end-->## web
 
 | Setting | What it does | If you leave it out |
 |---|---|---|

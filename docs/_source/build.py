@@ -37,7 +37,8 @@ MARK = (HERE / "mark.svg").read_text().strip()
 FIGURES = json.loads((HERE / "figures.json").read_text())
 ANSWERS = json.loads((HERE / "answers.json").read_text())         # recorded from the real thing; figures.py works out the bars again
 NAMES = {**FIGURES, "best_lines": "\n".join(f"{i + 1}  {n:<30}₹{v:>9,}" for i, (n, v) in enumerate(FIGURES["best"])),
-         "weeks_json": json.dumps(FIGURES["weeks"], ensure_ascii=False), "date": SITE["date"], "version": SITE["version"], "github": GITHUB}
+         "weeks_json": json.dumps(FIGURES["weeks"], ensure_ascii=False), "date": SITE["date"], "version": SITE["version"], "github": GITHUB, "url": URL,
+         "agent_prompt": "Set up Querion for me, the open source data analyst. Read https://querion.velofy.co/setup.md and follow it. Ask me what you need to know, one question at a time. Never ask me to paste a key or a password here."}
 NAMES |= {"answers_json": json.dumps(ANSWERS, ensure_ascii=False).replace("</", "<\\/"), "first_title": ANSWERS[0]["title"], "first_say": ANSWERS[0]["say"], "first_how": ANSWERS[0]["how"],
           "first_bars": "".join(f'<li style="--x:{i / len(rows)};--w:{1 / len(rows)};--v:{v / max(r[1] for r in rows):.4f}"><i></i><i class="veil"></i><p><em><b>{said}</b><span>{name}</span></em></p></li>'
                                 for rows in [ANSWERS[0]["rows"]] for i, (name, v, said) in enumerate(rows))}
@@ -422,6 +423,7 @@ def main() -> None:
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n")
     write("llms.txt", fill((HERE / "llms.txt").read_text()).rstrip() + "\n\n" + "\n\n".join(
         f"## {g}\n\n" + "\n".join(f"- [{plain(p.title)}]({URL}{p.url}): {plain(fill(p.about))}" for p in ps) for g, ps in groups.items()) + f"\n\n## Source\n\n- [anishfyi/querion]({GITHUB})\n")
+    write("setup.md", fill((HERE / "setup.md").read_text()))
     if (REPO / "install.sh").exists():
         write("install.sh", (REPO / "install.sh").read_text())
     print(f"{len(pages) + len(apart) + 1} pages, {len(index)} parts in the search")
@@ -445,7 +447,7 @@ CREDITS = json.loads((HERE / "credits.json").read_text())
 NAMES |= {
     "install": SITE["install"], "results": results(), "before": before(),
     "proof_sources": tested("sources", "Source"), "proof_channels": tested("channels", "App"), "proof_files": tested("outputs", "File"),
-    "chert_prices": "The first 24 hours cost $0, a shared line $25 a month and a line of your own $250 a month ([Chert's prices](https://chert.dev/pricing), read on 23 December 2026).",
+    "chert_prices": "The first 24 hours cost $0, a shared line $25 a month and a line of your own $250 a month ([Chert's prices](https://chert.dev/pricing), read on 24 December 2026).",
     "call_about": "Call your data and see the chart while you talk." if SITE["calls"] == "on" else "Soon you can call your data and see the chart while you talk. This is how it will work.",
 }
 
