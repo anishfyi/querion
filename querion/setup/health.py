@@ -236,7 +236,7 @@ async def _calls(config: Config) -> list[Finding]:
     if not shutil.which("npx"):
         return [
             Finding(
-                "Calls", "warn", f"{words} Node.js is missing, and Chert's connector needs it.", "Install Node.js 20 or later from https://nodejs.org"
+                "Calls", "warn", f"{words} Node.js is missing, and Chert's connector needs it.", "Install Node.js 24 from https://nodejs.org"
             )
         ]
     return [Finding("Calls", "ok", words)]

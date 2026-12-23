@@ -87,7 +87,7 @@ def add_calls(talk: Talk, book: Book) -> bool:
     book.put("call", {**held, "on": True})
     book.save()
     talk.say(
-        "Now connect the line. It takes Node.js 20 or later"
+        "Now connect the line. It takes Node.js 22.12 or later, 24 or 26"
         + ("." if shutil.which("npx") else ", which isn't on this computer yet: https://nodejs.org")
     )
     talk.steps(
