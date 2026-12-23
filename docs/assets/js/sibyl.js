@@ -1,5 +1,5 @@
 // Halftone prints of two Sibyls by Domenichino. Each dot is as large as the light at that point of the painting.
-// The canvas is blended by difference, so a dot is pale on the blue panel and blue wherever a paper bar passes behind it.
+// data-clear is the height of the menu: the painting starts below it, so no dot sits behind a link.
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 for (const cv of document.querySelectorAll('canvas[data-src]')) {
   const g = cv.getContext('2d'), im = new Image(), [fx, fy] = cv.dataset.focus.split(' ').map(Number), clear = +cv.dataset.clear || 0;
@@ -7,14 +7,14 @@ for (const cv of document.querySelectorAll('canvas[data-src]')) {
   function plot() {
     const b = cv.parentElement.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1); if (!b.width || !im.naturalWidth) return;
     W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cell = Math.max(3.6, Math.min(5, W / 190)), k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const cell = Math.max(3.6, Math.min(5, W / 190)), k = Math.max(W / im.naturalWidth, (H - clear) / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
     const s = document.createElement('canvas'), q = s.getContext('2d', { willReadFrequently: true }), sw = s.width = Math.ceil(W / 2), sh = s.height = Math.ceil(H / 2);
-    q.drawImage(im, (W - w) * fx / 2, (H - h) * fy / 2, w / 2, h / 2); const px = q.getImageData(0, 0, sw, sh).data;
+    q.drawImage(im, (W - w) * fx / 2, (clear + (H - clear - h) * fy) / 2, w / 2, h / 2); const px = q.getImageData(0, 0, sw, sh).data;
     // A screen at 45 degrees, the way a one-colour plate is printed.
     dots = []; const d = cell * Math.SQRT1_2, n = Math.ceil((W + H) / cell / 2 * Math.SQRT2) + 2;
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
       const x = W / 2 + (i - j) * d, y = H / 2 + (i + j) * d; if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      let l = px[((y >> 1) * sw + (x >> 1)) * 4] / 255; if (clear) l *= Math.min(1, Math.max(0, (y - clear * .55) / (clear * .6)));
+      let l = px[((y >> 1) * sw + (x >> 1)) * 4] / 255; if (clear) l *= Math.min(1, Math.max(0, (y - clear) / 26));
       const r = cell * .68 * Math.sqrt(l); if (r > .3) dots.push([x, y, r]);
     }
   }
