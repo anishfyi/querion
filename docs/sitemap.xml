@@ -6,6 +6,10 @@
     <image:image><image:loc>https://querion.velofy.co/og.png</image:loc></image:image>
   </url>
   <url>
+    <loc>https://querion.velofy.co/enterprise/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
     <loc>https://querion.velofy.co/docs/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>

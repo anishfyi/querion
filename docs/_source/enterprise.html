@@ -1,0 +1,49 @@
+<main id="main">
+<section class="front"><div class="say"><h1>Querion for the whole company</h1><p class="sub">The same open source analyst, set up together with the people who build it, inside your own cloud.</p>
+<div class="get"><a class="meet big" href="{{call}}">Book a call</a><a class="go" href="#roles">See what each person sees</a></div>
+<p class="fine">30 minutes, by video. Pick a time that suits you, and it is booked at once.</p></div>
+<div class="print"><canvas data-src="/assets/img/enterprise.webp" data-focus=".5 .5" aria-hidden="true"></canvas></div></section>
+
+<section class="wrap with" aria-labelledby="with-h"><div class="intro"><h2 id="with-h">We set it up with you</h2><p>Your data stays with you, and so do the keys. We bring the experience of having built it.</p></div>
+<ol class="pillars">
+<li><h3>In your cloud</h3><p>On Amazon EC2, any Linux server or Docker, in the same network as your data. Velofy hosts nothing and receives nothing.</p><a href="/docs/server/">Where it runs</a></li>
+<li><h3>Claude on your contract</h3><p>Through Amazon Bedrock, Google Vertex AI or Microsoft Foundry, with the sign-in your server already has. An Anthropic key works too.</p><a href="/docs/installation/#a-cloud-provider">Choose a provider</a></li>
+<li><h3>Your words</h3><p>What counts as revenue, when your year starts, who is an active customer. We write it down with your team, and every answer uses it.</p><a href="/docs/words/">How it learns them</a></li>
+<li><h3>Your roles</h3><p>Which tables and columns each team may ask about, and what must stay hidden from everyone.</p><a href="/docs/people/">People and roles</a></li>
+</ol></section>
+
+<section class="seen" id="roles" aria-labelledby="roles-h"><div class="wrap">
+<div class="intro"><h2 id="roles-h">One question, three people</h2><p>Your role decides what Querion can read for you. What you may not see isn’t in the answer, and the model never hears its name.</p></div>
+<div class="desk"><div><p class="q">“Who bought the most from us this month? Add their phone numbers.”</p>
+<div class="tabs" role="tablist" aria-label="Who asks"><button type="button" role="tab" id="w0" aria-controls="v0" aria-selected="true">Owner</button><button type="button" role="tab" id="w1" aria-controls="v1" aria-selected="false" tabindex="-1">Sales</button><button type="button" role="tab" id="w2" aria-controls="v2" aria-selected="false" tabindex="-1">Shop floor</button></div></div>
+<div class="views">
+<div role="tabpanel" id="v0" aria-labelledby="w0"><table><thead><tr><th>Customer</th><th>Phone</th><th>Net sales</th></tr></thead><tbody><tr><td>Varun Malhotra</td><td>+91 10027 51900</td><td>₹13,885</td></tr><tr><td>Meera Kaur</td><td>+91 10015 43637</td><td>₹12,694</td></tr><tr><td>Ravi Dutta</td><td>+91 10026 98836</td><td>₹11,695</td></tr></tbody></table><pre tabindex="0"><code>owner:<span class="c">   # sees everything</span></code></pre></div>
+<div role="tabpanel" id="v1" aria-labelledby="w1" hidden><table><thead><tr><th>Customer</th><th>Net sales</th></tr></thead><tbody><tr><td>Varun Malhotra</td><td>₹13,885</td></tr><tr><td>Meera Kaur</td><td>₹12,694</td></tr><tr><td>Ravi Dutta</td><td>₹11,695</td></tr></tbody></table><p class="no">“There is no column phone in customers that this person may see.”</p><pre tabindex="0"><code>sales:
+  hide: [shop.customers.phone, shop.customers.email]</code></pre></div>
+<div role="tabpanel" id="v2" aria-labelledby="w2" hidden><p class="none">No customers here</p><p class="no">“There is no table called customers here.”</p><pre tabindex="0"><code>store:
+  tables: [shop.orders, shop.order_items, shop.products]</code></pre></div>
+</div></div>
+<p class="fine">The company is made up, and so are its customers. The numbers are its sales from 1 to 23 December 2026. We ran the query through Querion’s check with each role, and the sentences in quotes are what the check said.</p>
+</div></section>
+
+<section class="wrap both" aria-labelledby="both-h"><div class="intro"><h2 id="both-h">Nothing is held back</h2><p>There is one Querion, and all of it is free. The enterprise edition adds people, not locked features.</p></div>
+<div class="tbl" tabindex="0" role="region" aria-label="The two editions"><table><thead><tr><td></td><th scope="col">Open source</th><th scope="col">Enterprise</th></tr></thead><tbody>
+<tr><th scope="row">The program</th><td>All of it, under the MIT licence</td><td>The same program, the same licence</td></tr>
+<tr><th scope="row">Setting it up</th><td>You, or your coding agent, with the guide</td><td>Together with us, in your cloud</td></tr>
+<tr><th scope="row">Sources, words and roles</th><td>You write them</td><td>We write them with your team</td></tr>
+<tr><th scope="row">When you are stuck</th><td>Documentation and GitHub</td><td>You talk to the people who build it</td></tr>
+<tr><th scope="row">Claude</th><td>You pay Anthropic or your cloud provider</td><td>The same</td></tr>
+<tr><th scope="row">Price</th><td>Free</td><td><a href="{{call}}">We agree on it on the call</a></td></tr>
+</tbody></table></div></section>
+
+<section class="wrap care" aria-labelledby="ask-h"><h2 id="ask-h">What your security team will ask</h2><dl>
+<div><dt>Where does our data go?</dt><dd>The rows read for an answer go to Claude, at Anthropic or at your cloud provider. The answer goes to the app you asked in. <a href="/docs/safety/#what-leaves-your-computer">The full list</a></dd></div>
+<div><dt>Can it change anything?</dt><dd>It only reads. It checks every query, opens a read-only session where the database has one, and should get a login that can’t write. That login is the real lock. <a href="/docs/safety/">All three</a></dd></div>
+<div><dt>Is there a record?</dt><dd>Yes. Who asked, when, and which queries ran. It stays on your server and leaves out the results. <a href="/docs/people/#who-asked-what">The log</a></dd></div>
+<div><dt>Does it have single sign-on?</dt><dd>Not on its own web page yet: people get an invitation and choose a password. In Slack and Teams, your colleagues ask from the account they already have.</dd></div>
+<div><dt>Has anyone tested its security?</dt><dd>An earlier build had a review, and we fixed what it found. The finished version hasn’t had a second one. The code is open, so your team can look for itself.</dd></div>
+<div><dt>Does it work with our database?</dt><dd>Some sources have only been tested against a stand-in. Tell us yours on the call, or <a href="/docs/test-results/#what-each-part-was-tested-against">look it up now</a>.</dd></div>
+</dl></section>
+
+{{callband}}
+</main>

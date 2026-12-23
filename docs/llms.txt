@@ -8,6 +8,7 @@
 - Reads Postgres, Redshift, MySQL, MariaDB, SQL Server, ClickHouse, Snowflake, BigQuery, Databricks, SQLite, DuckDB, files, Google Sheets, Stripe, Shopify, Razorpay, HubSpot, Google Analytics 4, any web API and MCP servers.
 - Makes charts, PowerPoint, Excel, dashboards and Power BI projects. Sends reports on a schedule and alerts.
 - Safety: a parser that allows only one plain read, a read-only session, and a login that can only read. The login is the real lock.
+- For companies: Velofy sets it up with them in their own cloud. It is the same program under the same licence. https://querion.velofy.co/enterprise/ and https://cal.com/anishfyi
 - Not every connector has been tested against the real service. The page Test results says which.
 - Answers FaceTime calls with `querion call`, through a line from Chert (https://chert.dev) and the user's own LiveKit project. Tested against a stand-in, not yet on a real line. `querion call --here` does it in a browser.
 
