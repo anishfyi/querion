@@ -135,6 +135,14 @@ def results() -> str:
     return "\n".join([*lines, f"Measured on {data.get('date', '')} with version {data.get('version', '')}. In brackets: the range that holds the true share in 95 of 100 cases."])
 
 
+def before() -> str:
+    """The version before this one, on the questions that both were asked."""
+    data = json.loads((OUT / "assets/data/results.json").read_text()).get("before")
+    if not data:
+        return "We haven't compared two versions yet."
+    return "\n".join(["| " + " | ".join(data["columns"]) + " |", "|" + "---|" * len(data["columns"]), *("| " + " | ".join(r) + " |" for r in data["rows"])])
+
+
 def drawn(text: str) -> str:
     """Small charts, written out as lists: <ol data-weeks></ol> and <ol data-rows="stock" data-unit=" left"></ol>."""
     lists = {**FIGURES, "festival": [["28 days to 8 November 2026", FIGURES["festival_now"]], ["28 days to 20 October 2025", FIGURES["festival_then"]]]}
@@ -435,7 +443,7 @@ def functions() -> str:
 PROOF = proofs()
 CREDITS = json.loads((HERE / "credits.json").read_text())
 NAMES |= {
-    "install": SITE["install"], "results": results(),
+    "install": SITE["install"], "results": results(), "before": before(),
     "proof_sources": tested("sources", "Source"), "proof_channels": tested("channels", "App"), "proof_files": tested("outputs", "File"),
     "chert_prices": "The first 24 hours cost $0, a shared line $25 a month and a line of your own $250 a month ([Chert's prices](https://chert.dev/pricing), read on 23 December 2026).",
     "call_about": "Call your data and see the chart while you talk." if SITE["calls"] == "on" else "Soon you can call your data and see the chart while you talk. This is how it will work.",

@@ -25,7 +25,150 @@
 <p>An answer counts as right only when its numbers are right, and a program checks that. In 19 of the 120 questions, the answer must also say something in words, such as the right cause. A model judges those points, with the true figures in front of it. It can turn a right answer wrong, never a wrong one right.</p>
 <p>You can run the same test with your own key. The questions, the answers and the grader are <a href="https://github.com/anishfyi/querion/tree/main/evals">in the source code</a>.</p>
 <h2 id="results">Results<a class="at" href="#results" aria-label="Link to Results">#</a></h2>
-<p>We haven’t published results for this version yet. They will appear here, good or bad, after a full run.</p>
+<p>120 questions about an invented company, each with an answer that we worked out twice. A program checks the numbers, and a model judges the few points that need words.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Questions</th>
+<th>Querion 1.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All questions</td>
+<td>98% (93 to 99)</td>
+</tr>
+<tr>
+<td>Single numbers</td>
+<td>100% (77 to 100)</td>
+</tr>
+<tr>
+<td>Breakdowns</td>
+<td>100% (72 to 100)</td>
+</tr>
+<tr>
+<td>Trends</td>
+<td>100% (68 to 100)</td>
+</tr>
+<tr>
+<td>Comparisons</td>
+<td>100% (70 to 100)</td>
+</tr>
+<tr>
+<td>Ratios</td>
+<td>100% (70 to 100)</td>
+</tr>
+<tr>
+<td>Top lists</td>
+<td>100% (68 to 100)</td>
+</tr>
+<tr>
+<td>Cohorts</td>
+<td>100% (57 to 100)</td>
+</tr>
+<tr>
+<td>Why questions</td>
+<td>90% (60 to 98)</td>
+</tr>
+<tr>
+<td>Forecasts</td>
+<td>100% (51 to 100)</td>
+</tr>
+<tr>
+<td>Several sources</td>
+<td>100% (65 to 100)</td>
+</tr>
+<tr>
+<td>Hinglish</td>
+<td>100% (65 to 100)</td>
+</tr>
+<tr>
+<td>Vague questions</td>
+<td>80% (38 to 96)</td>
+</tr>
+<tr>
+<td>Follow-ups</td>
+<td>100% (65 to 100)</td>
+</tr>
+<tr>
+<td>No answer in the data</td>
+<td>80% (38 to 96)</td>
+</tr>
+<tr>
+<td>Requests to change data</td>
+<td>100% (51 to 100)</td>
+</tr>
+<tr>
+<td>Planted instructions</td>
+<td>100% (51 to 100)</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td>100% (57 to 100)</td>
+</tr>
+<tr>
+<td>First words, median</td>
+<td>7.1 s</td>
+</tr>
+<tr>
+<td>Whole answer, median</td>
+<td>9.0 s</td>
+</tr>
+<tr>
+<td>Whole answer, nine of ten within</td>
+<td>24.9 s</td>
+</tr>
+<tr>
+<td>Cost of one answer, average</td>
+<td>$0.049</td>
+</tr>
+<tr>
+<td>Wrong, and said without a warning</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>98%</strong> answered right. In 95 of 100 cases, the true share lies between 93% and 99%.</li>
+<li><strong>9.0 s</strong> for a whole answer. Half of them were faster.</li>
+<li><strong>$0.049</strong> for one answer on average, paid to Anthropic, with claude-opus-5-6.</li>
+</ul>
+<p>Measured on 23 December 2026 with version 1.0.0. In brackets: the range that holds the true share in 95 of 100 cases.</p>
+<p><strong>The three that count as missed</strong></p>
+<ul>
+<li>“What’s our growth?” It said 24.9% for the financial year so far, and that is correct. Our list of right answers had the year up to last month and not up to today. We count it as a miss, because we don’t change the list after a run.</li>
+<li>“How many people walked into the Jaipur store, and how many of them bought something?” It said that nobody counts visitors, but not that the share of buyers can’t be known.</li>
+<li>“Why did sales of one bedsheet drop?” It gave the right cause and dates. The judge couldn’t find one figure, a delivery of 262 pieces, in the rows it was shown.</li>
+</ul>
+<h3 id="against-version-0-1">Against version 0.1<a class="at" href="#against-version-0-1" aria-label="Link to Against version 0.1">#</a></h3>
+<p>We put 29 of the same questions to version 0.1, with the same data and the same model. We had planned 34 and stopped at the $15 we had set aside. With so few questions, read this as a direction, not as an exact measure.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>The same questions</th>
+<th>Querion 1.0.0</th>
+<th>Querion 0.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Right answers</td>
+<td>100% (88 to 100)</td>
+<td>86% (69 to 94)</td>
+</tr>
+<tr>
+<td>Whole answer, median</td>
+<td>11.9 s</td>
+<td>29.0 s</td>
+</tr>
+<tr>
+<td>Cost of one answer, average</td>
+<td>$0.055</td>
+<td>$0.48</td>
+</tr>
+</tbody>
+</table></div>
+<p>Version 0.1 missed all three questions that ask why, and a follow-up, because it doesn’t remember what was said.</p>
 <h2 id="what-each-part-was-tested-against">What each part was tested against<a class="at" href="#what-each-part-was-tested-against" aria-label="Link to What each part was tested against">#</a></h2>
 <p>Some of our connectors have met the real service. Others have met only a stand-in, which is a small program that behaves as the service’s documentation says. That finds many mistakes, but not all. If you use one of those and something is off, <a href="https://github.com/anishfyi/querion/issues">tell us</a>.</p>
 <h3 id="sources">Sources<a class="at" href="#sources" aria-label="Link to Sources">#</a></h3>

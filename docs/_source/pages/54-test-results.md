@@ -15,6 +15,20 @@ You can run the same test with your own key. The questions, the answers and the 
 
 {{results}}
 
+**The three that count as missed**
+
+- "What's our growth?" It said 24.9% for the financial year so far, and that is correct. Our list of right answers had the year up to last month and not up to today. We count it as a miss, because we don't change the list after a run.
+- "How many people walked into the Jaipur store, and how many of them bought something?" It said that nobody counts visitors, but not that the share of buyers can't be known.
+- "Why did sales of one bedsheet drop?" It gave the right cause and dates. The judge couldn't find one figure, a delivery of 262 pieces, in the rows it was shown.
+
+### Against version 0.1
+
+We put 29 of the same questions to version 0.1, with the same data and the same model. We had planned 34 and stopped at the $15 we had set aside. With so few questions, read this as a direction, not as an exact measure.
+
+{{before}}
+
+Version 0.1 missed all three questions that ask why, and a follow-up, because it doesn't remember what was said.
+
 ## What each part was tested against
 
 Some of our connectors have met the real service. Others have met only a stand-in, which is a small program that behaves as the service's documentation says. That finds many mistakes, but not all. If you use one of those and something is off, [tell us]({{github}}/issues).

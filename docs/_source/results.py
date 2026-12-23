@@ -1,10 +1,12 @@
 """Puts measured test results on the site.
 
-    uv run python -m evals.report 1.0.0-2026-12-23 0.1-2026-12-23 --json report.json
-    python3 docs/_source/results.py report.json "23 December 2026"
+    uv run python -m evals.report 1.0.0-2026-12-23 --json report.json
+    uv run python -m evals.report 1.0.0-2026-12-23 0.1-2026-12-23 --json both.json
+    python3 docs/_source/results.py report.json "23 December 2026" both.json
     uv run docs/_source/build.py
 
-The first run in the report is the one the site speaks about. The others stand beside it in the table.
+The first run in the report is the one the site speaks about. The others stand beside it in the table. The second
+report is for a run over fewer questions: it compares two versions on the questions that both of them answered.
 Numbers are rounded as the report itself rounds them, and a run that isn't finished is refused.
 """
 
@@ -37,7 +39,21 @@ def money(value: float | None) -> str:
     return "" if value is None else f"${value:.3f}" if value < 0.1 else f"${value:.2f}"
 
 
-def main(report: str, date: str) -> None:
+def compared(report: str) -> dict:
+    """Two versions on the same questions, in a small table of its own."""
+    new, old = json.loads(Path(report).read_text())
+    if new["points_not_judged"] or old["points_not_judged"] or new["all"]["questions"] != old["all"]["questions"]:
+        sys.exit("The comparison isn't finished, or its two runs don't have the same questions.")
+    a, b = new["all"], old["all"]
+    return {
+        "questions": a["questions"],
+        "columns": ["The same questions", f"Querion {new['version']}", f"Querion {old['version']}"],
+        "rows": [["Right answers", share(a), share(b)], ["Whole answer, median", seconds(a["seconds"]), seconds(b["seconds"])],
+                 ["Cost of one answer, average", money(a["dollars"]), money(b["dollars"])]],
+    }
+
+
+def main(report: str, date: str, both: str = "") -> None:
     runs = json.loads(Path(report).read_text())
     first, whole = runs[0], runs[0]["all"]
     for run in runs:
@@ -68,11 +84,12 @@ def main(report: str, date: str) -> None:
             {"value": money(whole["dollars"]), "label": f"for one answer on average, paid to Anthropic, with {first['model']}."},
         ],
         "table": {"columns": ["Questions", *names], "rows": rows},
+        **({"before": compared(both)} if both else {}),
     }, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {OUT}. Now run build.py.")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])
