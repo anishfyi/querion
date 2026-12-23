@@ -48,7 +48,7 @@ async def server() -> AsyncIterator[Rooms]:
     environ = {"LIVEKIT_KEYS": f"{rooms.key}: {rooms.secret}", "PATH": "/usr/bin:/bin"}
     child = await asyncio.create_subprocess_exec(shutil.which("livekit-server") or "livekit-server", "--config-body", json.dumps(settings),
                                                  env=environ, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
-                                                 stderr=asyncio.subprocess.DEVNULL)
+                                                 stderr=asyncio.subprocess.DEVNULL, start_new_session=True)      # Ctrl+C reaches Querion first
     try:
         async with httpx.AsyncClient(timeout=1) as web:
             for _ in range(150):
